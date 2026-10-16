@@ -11,20 +11,19 @@ runDEAnalysis(
   reference = NULL,
   reduce = 100,
   dim_reduct = NULL,
+  numPC = 2,
   color_factor = batch,
+  color_palette = NULL,
   heatmap = TRUE,
   shape_factor = NULL,
   label_factor = NULL,
   target = NULL,
   highlight_median = FALSE,
-  numPC = 2,
-  color_palette = NULL,
   fc_threshold = 1,
   show_legend = "none",
   padj_threshold = 0.05,
   label_significant = TRUE,
-  compute_pairwise = TRUE,
-  verbose = TRUE
+  compute_pairwise = TRUE
 )
 }
 \arguments{
@@ -36,8 +35,8 @@ The list can be named or unnamed.}
 conditions in the matrices of \code{list_data}. There has to be one
 column with the same labels as the column names.}
 
-\item{batch}{Optional; name of the categorical variable in \code{metadata} to
-correct the data.}
+\item{batch}{Optional; name of the categorical variable in \code{metadata}
+to correct the data.}
 
 \item{reference}{Optional; factor from the \code{batch} variable to use as
 reference for the corrections. If not specified, the 1st factor that
@@ -50,9 +49,15 @@ values that exceed R's handling capacity. Defaults to 100.}
 specify the dimensionality reduction approach to be executed. Defaults
 to \code{"PCA"}.}
 
+\item{numPC}{Numeric; number of principal components to include in the PCA
+analysis. Required if \code{dim_reduct} is \code{"PCA"}. Defaults to 2.}
+
 \item{color_factor}{Optional; name of the categorical variable in
 \code{metadata} to group by color the data points. Used if
 \code{dim_reduct} specified.}
+
+\item{color_palette}{Optional; a \code{vector} of color codes to customize
+the plot appearance.}
 
 \item{heatmap}{Logical; if \code{TRUE}, generates a heatmap for exploratory
 analysis. Defaults to \code{TRUE}.}
@@ -71,12 +76,6 @@ define the comparisons to perform in a targeted analysis. Defaults to
 \item{highlight_median}{Logical; if \code{TRUE} the data points of each
 cluster will be summarized into the median. Defaults to \code{FALSE}.}
 
-\item{numPC}{Numeric; number of principal components to include in the PCA
-analysis. Required if \code{dim_reduct} is \code{"PCA"}. Defaults to 2.}
-
-\item{color_palette}{Optional; a \code{vector} of color codes to customize
-the plot appearance.}
-
 \item{fc_threshold}{Numeric; fold change threshold used for highlighting
 significant features in the volcano plot. Defaults to 1.}
 
@@ -93,9 +92,6 @@ to \code{TRUE}.}
 
 \item{compute_pairwise}{Logical; if \code{TRUE}, computes all the pairwise
 comparisons based on the conditions included in the input data.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
 }
 \value{
 A \code{list} of outputs per each matrix in \code{list_data},

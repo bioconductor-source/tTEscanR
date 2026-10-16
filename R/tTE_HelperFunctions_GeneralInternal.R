@@ -7,7 +7,7 @@
 
 ## (i) Checking functions
 
-checkCodonFreqTable <- function(data, species, verbose = TRUE) {
+checkCodonFreqTable <- function(data, species) {
     if (is.null(data)) { # No user-defined codon frequency table has been given
         if (is.null(species)) {
             stop(
@@ -17,7 +17,7 @@ checkCodonFreqTable <- function(data, species, verbose = TRUE) {
         }
 
         ## Extract from the tTEscanR memory the default codon frequency table
-        return(selectDefaultData(species = species, verbose = verbose))
+        return(selectDefaultData(species = species))
     }
 
     ## A user-defined codon-frequency table has been given
@@ -66,15 +66,15 @@ checkDataFrame <- function(data, required_names = TRUE) {
     return(invisible(NULL))
 }
 
-checkGeneAnnotation <- function(vector1, vector2, verbose = TRUE) {
+checkGeneAnnotation <- function(vector1, vector2) {
     ## Check in which format each vector of genes is
-    if (verbose) message("- Vector 1: codon frequency per gene table.")
-    format1 <- isEnsemblID(gene_vector = vector1, verbose = verbose)
-    if (verbose) message("- Vector 1 was properly loaded\n")
+    messagetTEscanR("- Vector 1: codon frequency per gene table.")
+    format1 <- isEnsemblID(gene_vector = vector1)
+    messagetTEscanR("- Vector 1 was properly loaded\n")
 
-    if (verbose) message("- Vector 2: mRNA gene expression data.")
-    format2 <- isEnsemblID(gene_vector = vector2, verbose = verbose)
-    if (verbose) message("- Vector 2 was properly loaded")
+    messagetTEscanR("- Vector 2: mRNA gene expression data.")
+    format2 <- isEnsemblID(gene_vector = vector2)
+    messagetTEscanR("- Vector 2 was properly loaded")
 
     if (format1 != format2) {
         stop(
@@ -85,22 +85,19 @@ checkGeneAnnotation <- function(vector1, vector2, verbose = TRUE) {
         )
     }
 
-    if (verbose) message("Both vectors are in the same format: ", format1, ".")
+    messagetTEscanR("Both vectors are in the same format: ", format1, ".")
 }
 
-checkIntegerLength <- function(data, reduce, verbose) {
+checkIntegerLength <- function(data, reduce) {
     # R limit in integer length
     if (any(data > .Machine$integer.max)) {
-
         data <- round(data / reduce)
         checkDataFrame(data = data)
 
-        if (verbose) {
-            message(
-                "- Some values exceed R's integer limit. Matrix divided by ",
-                reduce, "."
-            )
-        }
+        messagetTEscanR(
+            "- Some values exceed R's integer limit. Matrix divided by ",
+            reduce, "."
+        )
     }
 
     return(data)
@@ -108,7 +105,7 @@ checkIntegerLength <- function(data, reduce, verbose) {
 
 ## (ii) Input data control
 
-selectDefaultData <- function(species, action = "codon_freq", verbose = TRUE) {
+selectDefaultData <- function(species, action = "codon_freq") {
     valid_species <- c("hg38", "mm39")
     if (!(species %in% valid_species)) {
         stop(
@@ -119,23 +116,23 @@ selectDefaultData <- function(species, action = "codon_freq", verbose = TRUE) {
 
     ## Construct the name of the object to retrieve
     if (action == "codon_freq") {
-        if (verbose) {
-            message("- The default ", species, " 'codon_freq' will be used.")
-        }
+        messagetTEscanR(
+            "- The default ", species, " 'codon_freq' will be used."
+        )
         data_name <- paste("codon_freq_table_canonical", species, sep = "_")
     }
 
     if (action == "confidence_set") {
-        if (verbose) {
-            message("The default ", species, " 'confidence_set' will be used.")
-        }
+        messagetTEscanR(
+            "The default ", species, " 'confidence_set' will be used."
+        )
         data_name <- paste(species, "set", sep = "_")
     }
 
     if (action == "tRNA_map") {
-        if (verbose) {
-            message("The default ", species, " 'tRNA_name_map' will be used.")
-        }
+        messagetTEscanR(
+            "The default ", species, " 'tRNA_name_map' will be used."
+        )
         data_name <- paste(species, "map", sep = "_")
     }
 
@@ -183,7 +180,7 @@ identifyInputFormat <- function(data, mode = c("fix", "flexible")) {
     }
 }
 
-filterByMetadata <- function(data, metadata, verbose = FALSE) {
+filterByMetadata <- function(data, metadata) {
     conditions <- colnames(data)
 
     matching_counts <- vapply(
@@ -193,16 +190,14 @@ filterByMetadata <- function(data, metadata, verbose = FALSE) {
     if (matching_counts[matching_col] == 0) {
         stop("No matching Sample IDs found between 'data' and 'metadata'.")
     }
-    if (verbose) {
-        message(sprintf("- Detected metadata column: '%s'", matching_col))
-    }
+    messagetTEscanR(sprintf("- Detected metadata column: '%s'", matching_col))
 
     target_col <- metadata[[matching_col]]
     data_dups <- unique(conditions[duplicated(conditions)])
     meta_dups <- unique(target_col[duplicated(target_col)])
     all_forbidden <- unique(c(data_dups, meta_dups))
-    if (verbose && length(all_forbidden) > 0) {
-        message(
+    if (length(all_forbidden) > 0) {
+        messagetTEscanR(
             "- Found ", length(all_forbidden),
             " duplicated IDs. Removing all instances from analysis."
         )
@@ -221,19 +216,16 @@ filterByMetadata <- function(data, metadata, verbose = FALSE) {
     filtered_metadata <- metadata[reorder_idx, , drop = FALSE]
     rownames(filtered_metadata) <- shared_unique
 
-    if (verbose) {
-        message(
-            "- Final dataset contains ", ncol(filtered_data), " unique samples."
-        )
-    }
+    messagetTEscanR(
+        "- Final dataset contains ", ncol(filtered_data), " unique samples."
+    )
 
     return(list(data = filtered_data, metadata = filtered_metadata))
 }
 
 ## (iii) Translation functions
 
-performTranslation <- function(data, notation_from, notation_to,
-    genetic_code, verbose) {
+performTranslation <- function(data, notation_from, notation_to, genetic_code) {
     data <- gsub("U", "T", data, fixed = TRUE)
 
     col_from <- switch(notation_from,
@@ -263,12 +255,9 @@ performTranslation <- function(data, notation_from, notation_to,
     if (matches == 0) {
         stop("No overlapping features identified for ", notation_from)
     }
-    if (verbose) {
-        message(sprintf(
-            "- %d out of %d will be translated.",
-            matches, length(data)
-        ))
-    }
+    messagetTEscanR(
+        sprintf("- %d out of %d will be translated.", matches, length(data))
+    )
 
     translated_features <- data.frame(
         from = data, to = dict_to[index], stringsAsFactors = FALSE
@@ -280,7 +269,8 @@ performTranslation <- function(data, notation_from, notation_to,
 }
 
 retrieveTranslation <- function(format_input, position, translated_features,
-    data_to_translate, notation_to, notation_from) {
+    data_to_translate, notation_to, notation_from
+) {
     new_values <- translated_features[[notation_to]]
     has_translation <- !is.na(new_values) # Update names with valid translation
 
@@ -325,8 +315,6 @@ retrieveTranslation <- function(format_input, position, translated_features,
 #'     to select the output format of the features in \code{data}.
 #' @param notation_from Either \code{"codon"} or \code{"anticodon"} to select
 #'     the input format of the features in \code{data_to_translate}.
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
-#'     Defaults to \code{TRUE}.
 #'
 #' @return Translated features (codons, anticodons or amino acids) from
 #'     \code{data_to_translate}.
@@ -354,21 +342,20 @@ retrieveTranslation <- function(format_input, position, translated_features,
 #'     notation_from = "codon", notation_to = "anticodon"
 #' )
 featuresToAA <- function(data, position = NULL, genetic_code = "Standard",
-    verbose = TRUE, notation_from = c("codon", "anticodon"),
-    notation_to = c("aa", "anticodon", "codon")) {
-    if (verbose) {
-        message("--- Translating the input features ---")
-        message("1 . Checking the format of the input data.")
-    }
+    notation_from = c("codon", "anticodon"),
+    notation_to = c("aa", "anticodon", "codon")
+) {
+    messagetTEscanR(
+        "--- Translating the input features ---",
+        "\n1 . Checking the format of the input data."
+    )
     notation_from <- match.arg(notation_from)
     notation_to <- match.arg(notation_to)
     if (notation_from == notation_to) {
         stop("Parameters 'notation_from' and 'notation_to' can not be equal")
     }
-    is_table <- is.data.frame(data) || is.matrix(data)
-    if (verbose) {
-        message("1 . COMPLETED\n", "2 . Extracting the features to translate.")
-    }
+    is_table <- isTableLike(data)
+    messagetTEscanR("1 . COMPLETED\n2 . Extracting the features to translate.")
     if (is_table) {
         if (is.null(position)) stop("Parameter 'position' required.")
         if (!position %in% c("row", "column", colnames(data))) {
@@ -385,9 +372,9 @@ featuresToAA <- function(data, position = NULL, genetic_code = "Standard",
     } else {
         features <- data
     }
-    if (verbose) message("2 . COMPLETED\n", "3 . Translating the features.")
+    messagetTEscanR("2 . COMPLETED\n", "3 . Translating the features.")
     translated_features <- performTranslation(
-        data = features, notation_from = notation_from, verbose = verbose,
+        data = features, notation_from = notation_from,
         notation_to = notation_to, genetic_code = genetic_code
     )
     data <- retrieveTranslation(
@@ -395,15 +382,14 @@ featuresToAA <- function(data, position = NULL, genetic_code = "Standard",
         data_to_translate = data, notation_from = notation_from,
         translated_features = translated_features
     )
-    if (verbose) {
-        message("3 . COMPLETED")
-        message("--- The features have been successfully translated ---")
-    }
+    messagetTEscanR(
+        "3 . COMPLETED\n",
+        "--- The features have been successfully translated ---"
+    )
     return(data)
 }
 
-isEnsemblID <- function(gene_vector, verbose) {
-
+isEnsemblID <- function(gene_vector) {
     matches <- grepl(
         "^ENS[A-Z]*[GPT][0-9]+(\\.[0-9]+)?$",
         gene_vector,
@@ -413,7 +399,7 @@ isEnsemblID <- function(gene_vector, verbose) {
     ## Evaluates if the Ensembl format contains the gene version
     if (any(matches)) {
         if (any(grepl("\\.", gene_vector[matches], fixed = TRUE))) {
-            if (verbose) message("- Gene versions detected.")
+            messagetTEscanR("- Gene versions detected.")
         }
     }
 
@@ -425,4 +411,27 @@ isEnsemblID <- function(gene_vector, verbose) {
 
     ## Same annotation in all genes
     return(if (all_ens) "Ensembl ID" else "Gene Symbol")
+}
+
+messagetTEscanR <- function(...) {
+    if (!isTRUE(getOption("tTEscanR.quiet", default = FALSE))) {
+        message(...)
+    }
+}
+
+#' Control tTEscanR message output
+#'
+#' @param quiet Logical; if \code{TRUE}, suppresses informative messages.
+#'
+#' @returns Invisible; quiet state
+#' @export
+#'
+#' @examples
+#' controlVerbose(TRUE) # Silence package messages
+#' controlVerbose(FALSE) # Enable package messages
+
+controlVerbose <- function(quiet = TRUE) {
+    opt <- getOption("tTEscanR.quiet", default = FALSE)
+    options(tTEscanR.quiet = isTRUE(quiet))
+    invisible(opt)
 }

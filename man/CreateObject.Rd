@@ -9,8 +9,7 @@ createObject(
   assay = "mRNA",
   meta_data = NULL,
   sample_id = NULL,
-  params = list(),
-  verbose = TRUE
+  params = list()
 )
 }
 \arguments{
@@ -26,16 +25,13 @@ Defaults to \code{"mRNA"}.}
 \code{meta.data} to use as sample row names.}
 
 \item{params}{Optional; a list of global run parameters.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
 }
 \value{
 A \code{\link[MultiAssayExperiment]{MultiAssayExperiment}} object.
 }
 \description{
-Initializes a \code{\link[MultiAssayExperiment]{MultiAssayExperiment}} object
-to store translation efficiency data layers.
+Initializes a \code{\link[MultiAssayExperiment]{MultiAssayExperiment}}
+object to store translation efficiency data layers.
 }
 \examples{
 data("default_tTEscanR_mRNA_data", package = "tTEscanR")
@@ -50,5 +46,4 @@ tTEscanR_obj <- createObject(
     meta_data = default_tTEscanR_metadata,
     sample_id = "conditions"
 )
-
 }

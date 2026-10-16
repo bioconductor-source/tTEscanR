@@ -10,15 +10,73 @@ codon_table <- expand.grid(Third = bases, Second = bases, First = bases) %>%
     mutate(Codon = paste0(First, Second, Third)) %>%
     pull(Codon)
 
-raw_data <- read.delim("/Users/anavaras/Downloads/tTEscanR_default_data/gencode.dmp",
-    sep = "|",
-    header = TRUE,
-    strip.white = TRUE,
-    stringsAsFactors = FALSE
+Name <- c(
+    "Standard",
+    "Vertebrate Mitochondrial",
+    "Yeast Mitochondrial",
+    "Mold Mitochondrial; Protozoan Mitochondrial; Coelenterate Mitochondrial; Mycoplasma; Spiroplasma",
+    "Invertebrate Mitochondrial",
+    "Ciliate Nuclear; Dasycladacean Nuclear; Hexamita Nuclear",
+    "Echinoderm Mitochondrial; Flatworm Mitochondrial",
+    "Euplotid Nuclear",
+    "Bacterial, Archaeal and Plant Plastid",
+    "Alternative Yeast Nuclear",
+    "Ascidian Mitochondrial",
+    "Alternative Flatworm Mitochondrial",
+    "Blepharisma Macronuclear",
+    "Chlorophycean Mitochondrial",
+    "Trematode Mitochondrial",
+    "Scenedesmus obliquus mitochondrial",
+    "Thraustochytrium mitochondrial code",
+    "Rhabdopleuridae Mitochondrial",
+    "Candidate Division SR1 and Gracilibacteria",
+    "Pachysolen tannophilus Nuclear",
+    "Karyorelict Nuclear",
+    "Condylostoma Nuclear",
+    "Mesodinium Nuclear",
+    "Peritrich Nuclear",
+    "Blastocrithidia Nuclear",
+    "Balanophoraceae Plastid",
+    "Cephalodiscidae Mitochondrial"
 )
 
-gen_codes <- raw_data[, c(1, 3, 4)]
-colnames(gen_codes) <- c("ID", "Name", "AA_String")
+AA_String <- c(
+    "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+    "FFLLSSSSYY**CCWWLLLLPPPPHHQQRRRRIIMMTTTTNNKKSS**VVVVAAAADDEEGGGG",
+    "FFLLSSSSYY**CCWWTTTTPPPPHHQQRRRRIIMMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+    "FFLLSSSSYY**CCWWLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+    "FFLLSSSSYY**CCWWLLLLPPPPHHQQRRRRIIMMTTTTNNKKSSSSVVVVAAAADDEEGGGG",
+    "FFLLSSSSYYQQCC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+    "FFLLSSSSYY**CCWWLLLLPPPPHHQQRRRRIIIMTTTTNNNKSSSSVVVVAAAADDEEGGGG",
+    "FFLLSSSSYY**CCCWLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+    "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+    "FFLLSSSSYY**CC*WLLLSPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+    "FFLLSSSSYY**CCWWLLLLPPPPHHQQRRRRIIMMTTTTNNKKSSGGVVVVAAAADDEEGGGG",
+    "FFLLSSSSYYY*CCWWLLLLPPPPHHQQRRRRIIIMTTTTNNNKSSSSVVVVAAAADDEEGGGG",
+    "FFLLSSSSYY*QCC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+    "FFLLSSSSYY*LCC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+    "FFLLSSSSYY**CCWWLLLLPPPPHHQQRRRRIIMMTTTTNNNKSSSSVVVVAAAADDEEGGGG",
+    "FFLLSS*SYY*LCC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+    "FF*LSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+    "FFLLSSSSYY**CCWWLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSSKVVVVAAAADDEEGGGG",
+    "FFLLSSSSYY**CCGWLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+    "FFLLSSSSYY**CC*WLLLAPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+    "FFLLSSSSYYQQCCWWLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+    "FFLLSSSSYYQQCCWWLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+    "FFLLSSSSYYYYCC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+    "FFLLSSSSYYEECC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+    "FFLLSSSSYYEECCWWLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+    "FFLLSSSSYY*WCC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+    "FFLLSSSSYYY*CCWWLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSSKVVVVAAAADDEEGGGG"
+)
+
+## This data has been retrieved from the `gencode.dmp` file
+## Downloaded from: https://www.ncbi.nlm.nih.gov/Taxonomy/taxonomyhome.html/index.cgi?chapter=cgencodes
+gen_codes <- data.frame(
+    ID = seq(1:length(Name)),
+    Name = Name,
+    AA_String = AA_String
+)
 
 final_matrix_genetic_code <- gen_codes %>%
     rowwise() %>%
@@ -72,17 +130,17 @@ assay_map_TE <- list(
 ###
 # tRNA SPECIFIC PROCESSING DATA
 ###
-# Downloaded from GtRNAdb: http://gtrnadb.ucsc.edu/index.html
-hg38_set_path <- "/Users/anavaras/Downloads/tTEscanR_default_data/hg38-tRNAs-confidence-set.ss"
+## Downloaded from GtRNAdb: http://gtrnadb.ucsc.edu/index.html
+hg38_set_path <- "/Users/anavaras/Downloads/tTEscanR/tTEscanR_default_data/hg38-tRNAs-confidence-set.ss"
 hg38_set <- import.tRNAscanAsGRanges(hg38_set_path)
 
-hg38_map_path <- "/Users/anavaras/Downloads/tTEscanR_default_data/hg38-tRNAs_name_map.txt"
+hg38_map_path <- "/Users/anavaras/Downloads/tTEscanR/tTEscanR_default_data/hg38-tRNAs_name_map.txt"
 hg38_map <- read.delim(file = hg38_map_path)
 
-mm39_set_path <- "/Users/anavaras/Downloads/tTEscanR_default_data/mm39-tRNAs-confidence-set.ss"
+mm39_set_path <- "/Users/anavaras/Downloads/tTEscanR/tTEscanR_default_data/mm39-tRNAs-confidence-set.ss"
 mm39_set <- import.tRNAscanAsGRanges(mm39_set_path)
 
-mm39_map_path <- "/Users/anavaras/Downloads/tTEscanR_default_data/mm39-tRNAs_name_map.txt"
+mm39_map_path <- "/Users/anavaras/Downloads/tTEscanR/tTEscanR_default_data/mm39-tRNAs_name_map.txt"
 mm39_map <- read.delim(file = mm39_map_path)
 
 ###

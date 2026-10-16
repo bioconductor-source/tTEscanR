@@ -1,16 +1,16 @@
 #' Compute Amino Acid (AA) Demand or Supply
 #' @description
-#' Calculates the amino acid (AA) demand and/or supply from a
-#' codon and/or anticodon usage matrices of a mRNA expression and/or tRNA
-#' abundance count matrix. It aggregates the contribution of their features
+#' Calculates the amino acid (AA) demand and/or supply from a codon and/or
+#' anticodon usage matrices of a mRNA expression and/or tRNA abundance count
+#' matrix. It aggregates the contribution of their features
 #' based on the standard genetic code (mapping codons/anticodons to AA). The
 #' resulting values reflect total usage (demand) or availability (supply) of
 #' each amino acid, depending on the input type.
 #'
 #' @details
 #' In order to generalize the analysis to any organism available in Ensembl,
-#' tTEscanR can be used with the 33 different genetic codes described by NCBI
-#' Taxonomy:
+#' tTEscanR can be used with the 33 different genetic codes described by
+#' NCBI Taxonomy:
 #'
 #' “Standard”, "Vertebrate Mitochondrial”, "Yeast Mitochondrial”,
 #' ”Mold Mitochondrial; Protozoan Mitochondrial; Coelenterate Mitochondrial;
@@ -34,8 +34,6 @@
 #'     be used. Defaults to \code{"Standard"}.
 #' @param overwrite Logical; if \code{TRUE}, overwrites any existing assay in
 #'     the \code{object}. Defaults to \code{FALSE}
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
-#'     Defaults to \code{TRUE}
 #'
 #' @return An updated \code{\link[MultiAssayExperiment]{MultiAssayExperiment}}
 #'     containing a new layer of information in the \code{assays}
@@ -51,11 +49,10 @@
 #' )
 #' tTEscanR_obj <- computeAnticodonUsage(object = tTEscanR_obj)
 #' tTEscanR_obj <- computeAAUsage(object = tTEscanR_obj, level = "supply")
-computeAAUsage <- function(object, level, genetic_code = "Standard",
-    overwrite = FALSE, verbose = TRUE) {
-    level_name <- generalChecksAAUsage(
-        object = object, level = level, verbose = verbose
-    )
+computeAAUsage <- function(
+    object, level, genetic_code = "Standard", overwrite = FALSE
+) {
+    level_name <- generalChecksAAUsage(object = object, level = level)
     map <- assay_map_AA[[level]]
     n <- length(map$check_assays)
     res <- vector("list", n) # Create empty lists to store the outputs
@@ -67,53 +64,46 @@ computeAAUsage <- function(object, level, genetic_code = "Standard",
             data_function = map$AAfunction[[i]]
         )
     }
-    if (verbose) {
-        message(
-            "- The mRNA and/or tRNA data matrices have been properly loaded.\n",
-            "1 . COMPLETED\n", "2 . Pooling counts from each amino acid."
-        )
-    }
+    messagetTEscanR(
+        "- The mRNA and/or tRNA data matrices have been properly loaded.\n",
+        "1 . COMPLETED\n",
+        "2 . Pooling counts from each amino acid."
+    )
     for (i in seq_along(res)) { # Iterate over each assay stored
         current_id <- map$assay_id[[i]]
-        if (verbose) message("- Performing the ", current_id, " analysis.")
+        messagetTEscanR("- Performing the ", current_id, " analysis.")
         AAmatrix <- groupAA(
             data = res[[i]]$data, codons = res[[i]]$codons,
             genetic_code = genetic_code
         ) # Group features into AA
         object <- updateObject(
             object = object, counts = AAmatrix, assay = current_id,
-            overwrite = overwrite, verbose = FALSE
+            overwrite = overwrite
         )
     }
-    if (verbose) {
-        message(
-            "2 . COMPLETED\n", "--- The amino acid ", level_name,
-            " has been successfully computed ---\n"
-        )
-    }
+    messagetTEscanR(
+        "2 . COMPLETED\n", "--- The amino acid ", level_name,
+        " has been successfully computed ---\n"
+    )
     return(object) # The object has been validated in updateObject()
 }
 
-generalChecksAAUsage <- function(object, level, verbose) {
+generalChecksAAUsage <- function(object, level) {
     if (level == "both") level_name <- "usage" else level_name <- level
-    if (verbose) {
-        message(
-            "\n--- Computation of the amino acid ", level_name,
-            " ---", "\n1 . Checking the format of the input data."
-        )
-    }
+    messagetTEscanR(
+        "\n--- Computation of the amino acid ", level_name,
+        " ---", "\n1 . Checking the format of the input data."
+    )
 
-    checkObject(object = object, verbose = verbose)
+    checkObject(object = object)
 
     if (is.null(level) || !level %in% names(assay_map_AA)) {
         stop("Specify a valid 'level' input parameter: demand, supply, both.")
     }
-    if (verbose) {
-        message(
-            "- The input consists of a proper tTEscanR object.\n",
-            "- The 'level' has been porperly specified."
-        )
-    }
+    messagetTEscanR(
+        "- The input consists of a proper tTEscanR object.\n",
+        "- The 'level' has been porperly specified."
+    )
 
     return(level_name)
 }
@@ -130,8 +120,7 @@ groupAA <- function(data, codons, genetic_code) {
     }
     if (nrow(data) != length(AAextracted)) {
         stop(sprintf(
-            "Dimension mismatch: 'data' has %d rows, but %d amino ",
-            "acids were extracted.", nrow(data), length(AAextracted)
+            "Dimension mismatch: 'data' has %d rows, but %d amino acids were extracted.", nrow(data), length(AAextracted)
         ))
     }
 
@@ -144,8 +133,9 @@ groupAA <- function(data, codons, genetic_code) {
     return(AAmatrix) # Return amino acid by condition matrix
 }
 
-retrieveAAUsageData <- function(object, data_section, data_function,
-    genetic_code) {
+retrieveAAUsageData <- function(
+    object, data_section, data_function, genetic_code
+) {
     ## Check if the required assays are present in the tTEscanR object
     ## Check that the data is in object with proper format
     checkAssayPresent(object = object, assay_name = data_section)

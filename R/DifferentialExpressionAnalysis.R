@@ -14,8 +14,8 @@
 #' @param dim_reduct Either \code{"PCA"}, \code{"UMAP"} or \code{"tSNE"} to
 #'     specify the dimensionality reduction approach to be executed. Defaults
 #'     to \code{"PCA"}.
-#' @param batch Optional; name of the categorical variable in \code{metadata} to
-#'     correct the data.
+#' @param batch Optional; name of the categorical variable in \code{metadata}
+#'     to correct the data.
 #' @param reference Optional; factor from the \code{batch} variable to use as
 #'     reference for the corrections. If not specified, the 1st factor that
 #'     appears will be used instead.
@@ -52,8 +52,6 @@
 #'     the plot appearance.
 #' @param label_factor Optional; name of the categorical variable to label the
 #'     data points. Used if \code{dim_reduct} specified.
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
-#'     Defaults to \code{TRUE}.
 #'
 #' @return A \code{list} of outputs per each matrix in \code{list_data},
 #'     based on the enabled parameters: (i) exploratory plots (heatmap and/or
@@ -69,18 +67,19 @@
 #'     metadata = default_tTEscanR_metadata, batch = "tissue",
 #'     color_factor = "tissue", compute_pairwise = FALSE
 #' )
-runDEAnalysis <- function(list_data, metadata, batch = NULL,
-    reference = NULL, reduce = 100, dim_reduct = NULL, color_factor = batch,
+runDEAnalysis <- function(
+    list_data, metadata, batch = NULL, reference = NULL, reduce = 100,
+    dim_reduct = NULL, numPC = 2, color_factor = batch, color_palette = NULL,
     heatmap = TRUE, shape_factor = NULL, label_factor = NULL, target = NULL,
-    highlight_median = FALSE, numPC = 2, color_palette = NULL, fc_threshold = 1,
-    show_legend = "none", padj_threshold = 0.05, label_significant = TRUE,
-    compute_pairwise = TRUE, verbose = TRUE) {
-    if (verbose) message("--- Running the differential expression analysis ---")
+    highlight_median = FALSE, fc_threshold = 1, show_legend = "none",
+    padj_threshold = 0.05, label_significant = TRUE, compute_pairwise = TRUE
+) {
+    messagetTEscanR("--- Running the differential expression analysis ---")
     ## Compute results
     results <- computeDEResults(
         list_data = list_data, metadata = metadata, target = target,
         batch = batch, reference = reference, reduce = reduce,
-        verbose = verbose, compute_pairwise = compute_pairwise
+        compute_pairwise = compute_pairwise
     )
 
     ## Plot all datasets
@@ -88,21 +87,18 @@ runDEAnalysis <- function(list_data, metadata, batch = NULL,
     for (dataset_name in names(results)) {
         plots[[dataset_name]] <- plotDEResults(
             DE_results_list = results, dataset_name = dataset_name,
-            dim_reduct = dim_reduct, color_factor = color_factor,
+            dim_reduct = dim_reduct, color_factor = color_factor, numPC = numPC,
             shape_factor = shape_factor, label_factor = label_factor,
-            highlight_median = highlight_median, numPC = numPC,
-            color_palette = color_palette, target = target,
-            fc_threshold = fc_threshold, padj_threshold = padj_threshold,
-            heatmap = heatmap, label_significant = label_significant,
-            verbose = verbose, show_legend = show_legend
+            highlight_median = highlight_median, target = target,
+            color_palette = color_palette, fc_threshold = fc_threshold,
+            padj_threshold = padj_threshold, show_legend = show_legend,
+            heatmap = heatmap, label_significant = label_significant
         )
     }
-    if (verbose) {
-        message(
-            "--- The differential expression analysis was completed ",
-            "successfully ---"
-        )
-    }
+    messagetTEscanR(
+        "--- The differential expression analysis was completed ",
+        "successfully ---"
+    )
     return(list(results = results, plots = plots))
 }
 
@@ -128,8 +124,6 @@ runDEAnalysis <- function(list_data, metadata, batch = NULL,
 #'     significant features in the volcano plot. Defaults to 0.05.
 #' @param reduce Numeric; a scaling factor used to normalize large expression
 #'     values that exceed R's handling capacity. Defaults to 100.
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
-#'     Defaults to \code{TRUE}.
 #'
 #' @returns A DESeq2 object with the normalized and vst counts.
 #' @export
@@ -143,9 +137,10 @@ runDEAnalysis <- function(list_data, metadata, batch = NULL,
 #'     metadata = default_tTEscanR_metadata, batch = "tissue",
 #'     compute_pairwise = FALSE
 #' )
-computeDEResults <- function(list_data, metadata, target = NULL, batch = NULL,
-    reference = NULL, reduce = 100, padj_threshold = 0.05, verbose = TRUE,
-    compute_pairwise = TRUE) {
+computeDEResults <- function(
+    list_data, metadata, target = NULL, batch = NULL, reference = NULL,
+    reduce = 100, padj_threshold = 0.05, compute_pairwise = TRUE
+) {
     DE_results_list <- list()
     if (is.null(target) && is.null(batch)) { # Set the correction factor
         stop("Please specify the 'target' or the 'batch'.")
@@ -166,18 +161,16 @@ computeDEResults <- function(list_data, metadata, target = NULL, batch = NULL,
     names(DE_results_list) <- names(list_data)
     for (i in seq_along(list_data)) {
         dataset_name <- names(list_data)[i]
-        if (verbose) message("- Processing dataset: ", names(list_data)[i])
-        filter <- filterByMetadata(
-            data = list_data[[i]], metadata = metadata, verbose = verbose
-        )
+        messagetTEscanR("- Processing dataset: ", names(list_data)[i])
+        filter <- filterByMetadata(data = list_data[[i]], metadata = metadata)
         DESeq2_run <- computeDESeq2(
             data = filter$data, condition = target, reduce = reduce, batch = cf,
-            metadata = filter$metadata, reference = reference, verbose = verbose
+            metadata = filter$metadata, reference = reference
         )
         pairwise <- if (isTRUE(compute_pairwise)) {
             computeAllPairwiseComp( # Run all pairwise comparisons
                 dds = DESeq2_run, factor_name = cf,
-                padj_threshold = padj_threshold, verbose = verbose
+                padj_threshold = padj_threshold
             )
         } else {
             NULL
@@ -234,8 +227,6 @@ computeDEResults <- function(list_data, metadata, target = NULL, batch = NULL,
 #' @param label_significant Logical; if \code{TRUE} displays the axis of the
 #'     plots based on \code{fc_threshold} and \code{padj_threshold}. Defaults
 #'     to \code{TRUE}.
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
-#'     Defaults to \code{TRUE}.
 #'
 #' @returns Visualization of the DEA results.
 #' @export
@@ -253,12 +244,13 @@ computeDEResults <- function(list_data, metadata, target = NULL, batch = NULL,
 #'     DE_results_list = DE_analysis, dataset_name = "tRNA",
 #'     dim_reduct = "PCA", color_factor = "tissue", heatmap = FALSE
 #' )
-plotDEResults <- function(DE_results_list, dataset_name = NULL, heatmap = TRUE,
-    dim_reduct = NULL, numPC = 2, target = NULL, verbose = TRUE,
-    color_factor = NULL, shape_factor = NULL, label_factor = NULL,
-    highlight_median = FALSE, scale_pca = TRUE, color_palette = NULL,
-    fc_threshold = 1, padj_threshold = 0.05, label_significant = TRUE,
-    show_legend = "none") {
+plotDEResults <- function(
+    DE_results_list, dataset_name = NULL, heatmap = TRUE, dim_reduct = NULL,
+    numPC = 2, target = NULL, color_factor = NULL, shape_factor = NULL,
+    label_factor = NULL, highlight_median = FALSE, scale_pca = TRUE,
+    color_palette = NULL, fc_threshold = 1, padj_threshold = 0.05,
+    label_significant = TRUE, show_legend = "none"
+) {
     if (is.null(dataset_name)) dataset_name <- names(DE_results_list)[1]
     if (!dataset_name %in% names(DE_results_list)) {
         stop("dataset_name '", dataset_name, "' not in 'DE_results_list'.")
@@ -266,7 +258,7 @@ plotDEResults <- function(DE_results_list, dataset_name = NULL, heatmap = TRUE,
     vst <- DE_results_list[[dataset_name]]$vst # Extract precomputed data
     results_list <- list()
     if (isTRUE(heatmap)) {
-        if (verbose) message("- Generating heatmap with Euclidean distances.")
+        messagetTEscanR("- Generating heatmap with Euclidean distances.")
         heatmap_plot <- produceHeatmapDiffExp(data = vst)
         results_list[["heatmap"]] <- heatmap_plot
     }
@@ -283,12 +275,12 @@ plotDEResults <- function(DE_results_list, dataset_name = NULL, heatmap = TRUE,
             color = color_factor, meta = meta,
             shape = shape_factor, label = label_factor
         )
-        if (verbose) message("- Generating dimensionality reduction plots.")
+        messagetTEscanR("- Generating dimensionality reduction plots.")
         exploratory_plots <- runDimReduct(
             metadata = meta, vst = vst, median = highlight_median,
             show_legend = show_legend, dim_reduct = dim_reduct, numPC = numPC,
             color = color_factor, shape = shape_factor, label = label_factor,
-            palette = color_palette, scale = scale_pca, verbose = verbose
+            palette = color_palette, scale = scale_pca
         ) # Scale set to FALSE if the vst was already normalized
         results_list[["exploratory"]] <- exploratory_plots
     }
@@ -296,7 +288,7 @@ plotDEResults <- function(DE_results_list, dataset_name = NULL, heatmap = TRUE,
         run <- DE_results_list[[dataset_name]]$DESeq2_run
         targeted_results <- targetedApproach(
             DESeq2 = run, sig = label_significant, condition = target,
-            fc = fc_threshold, padj = padj_threshold, verbose = verbose
+            fc = fc_threshold, padj = padj_threshold
         )
         results_list[["targeted"]] <- targeted_results
     }

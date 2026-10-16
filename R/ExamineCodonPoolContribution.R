@@ -21,8 +21,6 @@
 #'      \code{"mm39"} (mouse).
 #' @param overwrite Logical; if \code{TRUE}, overwrites any existing anticodon
 #'      usage assay and metadata in the \code{object}. Defaults to \code{FALSE}.
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
-#'      Defaults to \code{TRUE}.
 #'
 #' @return An updated \code{\link[MultiAssayExperiment]{MultiAssayExperiment}}
 #'      containing new layers of information in the \code{params} slot,
@@ -43,39 +41,41 @@
 #' tTEscanR_obj <- showPoolContribution(
 #'     object = tTEscanR_obj, species = "hg38"
 #' )
-showPoolContribution <- function(object, codon_freq = NULL, species = NULL,
-    N = 10, corr_method = "spearman", overwrite = FALSE, verbose = TRUE) {
-    if (verbose) message("--- Computation of the codon pool contribution ---")
-    get <- extractSection(object = object, verbose = verbose)
+showPoolContribution <- function(
+    object, codon_freq = NULL, species = NULL, N = 10, corr_method = "spearman",
+    overwrite = FALSE
+) {
+    messagetTEscanR("--- Computation of the codon pool contribution ---")
+    get <- extractSection(object = object)
     mRNA <- get$raw_mRNA
-    if (verbose) message("2 . Checking the codon frequency per gene table.")
+    messagetTEscanR("2 . Checking the codon frequency per gene table.")
     codon_freq <- consistencyWithCodonFreq(
         data = mRNA, codon_freq = codon_freq, species = species
     )
-    if (verbose) message("- Retrieving the mRNAs in common.")
+    messagetTEscanR("- Retrieving the mRNAs in common.")
     mRNAs_in_common <- intersect(colnames(codon_freq), rownames(mRNA))
     if (length(mRNAs_in_common) == 0) stop("No mRNAs in common found.")
-    if (verbose) message("2 . COMPLETED")
+    messagetTEscanR("2 . COMPLETED")
     get2 <- getData(
         object = object, codon = get$cu, mRNA = mRNA, meta = get$meta,
-        batch = get$batch, verbose = verbose
+        batch = get$batch
     )
     scc <- get2$codon # Size-corrected codon usage
     scmRNA <- get2$mRNA[mRNAs_in_common, , drop = FALSE] # Size-corrected mRNA
     codon_freq <- codon_freq[, mRNAs_in_common, drop = FALSE]
-    if (verbose) message("4 . Computing each gene's codon pool contribution.")
+    messagetTEscanR("4 . Computing each gene's codon pool contribution.")
     pool_cont <- getOrCompute(
-        object, "meta.data", "CodonPoolContribution_Results", verbose,
+        object, "meta.data", "CodonPoolContribution_Results",
         function() {
             contrib <- as.matrix(scmRNA) * colSums(codon_freq)
             t(t(contrib) / colSums(contrib))
         }
     )
     new_meta <- helperPoolContribution(
-        corr = corr_method, codon = scc, mean = get$mean_cu, verbose = verbose,
-        mRNA = scmRNA, codon_freq = codon_freq, pool_cont = pool_cont, N = N
+        corr = corr_method, codon = scc, mean = get$mean_cu, mRNA = scmRNA,
+        codon_freq = codon_freq, pool_cont = pool_cont, N = N
     )
-    if (verbose) message("6 . Updating the object")
+    messagetTEscanR("6 . Updating the object")
     res <- list()
     name <- names(SummarizedExperiment::assay(object))
     if (!"SizeCorrectedCodonUsage" %in% name) res$SizeCorrectedCodonUsage <- scc
@@ -86,48 +86,40 @@ showPoolContribution <- function(object, codon_freq = NULL, species = NULL,
         assay = if (length(res) > 0) names(res) else NULL,
         params = list("CodonPoolContribution_Results" = new_meta)
     )
-    if (verbose) {
-        message("6 . COMPLETED")
-        message("--- The pool contribution was computed successfully ---")
-    }
+    messagetTEscanR(
+        "6 . COMPLETED\n--- The pool contribution was computed successfully ---"
+    )
     return(object)
 }
 
-getData <- function(object, codon, mRNA, meta, batch, verbose) {
-    if (verbose) {
-        message("3 . Calculating each condition's correlation to the mean.")
-    }
+getData <- function(object, codon, mRNA, meta, batch) {
+    messagetTEscanR("3 . Calculating each condition's correlation to the mean.")
     codon_sc <- getOrCompute(
-        object, "assays", "SizeCorrectedCodonUsage", verbose, function() {
-            computeSizeCorrection(
-                data = codon, metadata = meta, batch = batch, verbose = FALSE
-            )
+        object, "assays", "SizeCorrectedCodonUsage", function() {
+            computeSizeCorrection(data = codon, metadata = meta, batch = batch)
         }
     )
 
     data_mRNA <- getOrCompute(
-        object, "assays", "SizeCorrected_mRNA", verbose, function() {
-            computeSizeCorrection(
-                data = mRNA, metadata = meta, batch = batch, verbose = FALSE
-            )
+        object, "assays", "SizeCorrected_mRNA", function() {
+            computeSizeCorrection(data = mRNA, metadata = meta, batch = batch)
         }
     )
 
-    if (verbose) message("3 . COMPLETED")
+    messagetTEscanR("3 . COMPLETED")
     return(list(codon = codon_sc, mRNA = data_mRNA))
 }
 
-helperPoolContribution <- function(corr, codon, mean, mRNA, codon_freq,
-    pool_cont, N, verbose) {
-    if (verbose) {
-        message(
-            "4 . COMPLETED\n", "5 . Computing the codon pool diversity ",
-            "with/without top ", N, " genes."
-        )
-    }
+helperPoolContribution <- function(
+    corr, codon, mean, mRNA, codon_freq, pool_cont, N
+) {
+    messagetTEscanR(
+        "4 . COMPLETED\n", "5 . Computing the codon pool diversity ",
+        "with/without top ", N, " genes."
+    )
+
     correction <- computeIndividualGeneCorrelation(
-        corr_method = corr, codon_usage = codon,
-        mean_codon_usage = mean
+        corr_method = corr, codon_usage = codon, mean_codon_usage = mean
     )
 
     res <- analyzeTopGeneImpact(
@@ -145,7 +137,7 @@ helperPoolContribution <- function(corr, codon, mean, mRNA, codon_freq,
         method = corr
     ), 3)
 
-    if (verbose) message("5 . COMPLETED")
+    messagetTEscanR("5 . COMPLETED")
     new_meta <- list(
         CodonPoolContribution = pool_cont,
         PoolContributor_NO_TopGenes = res$removed_contr,
@@ -184,9 +176,9 @@ addMeta <- function(meta, impact, corr, N) {
     return(metadata_list = meta)
 }
 
-extractSection <- function(object, verbose) {
-    if (verbose) message("1 . Evaluating the input tTEscanR object.")
-    checkObject(object = object, verbose = verbose)
+extractSection <- function(object) {
+    messagetTEscanR("1 . Evaluating the input tTEscanR object.")
+    checkObject(object = object)
 
     checkAssayPresent(object = object, assay_name = "mRNA")
     checkAssayPresent(object = object, assay_name = "CodonUsage")
@@ -206,13 +198,13 @@ extractSection <- function(object, verbose) {
         stop("The correction factor was not found in the metadata.")
     }
 
-    if (verbose) message("- Extracting/Computing the mean codon usage.")
+    messagetTEscanR("- Extracting/Computing the mean codon usage.")
     mean_codon_usage <- getOrCompute(
         object, "meta_data", "CodonUsage_AdditionalMetrics",
-        verbose, function() {
+        function() {
             computeMeanUsage(
                 data = codon_usage, assay = "CodonUsage", mode = "raw",
-                metadata = metadata, batch = batch, verbose = FALSE
+                metadata = metadata, batch = batch
             )
         }
     )
@@ -220,14 +212,14 @@ extractSection <- function(object, verbose) {
         mean_codon_usage <- mean_codon_usage[["MeanCodonUsage"]]
     }
 
-    if (verbose) message("1 . COMPLETED")
+    messagetTEscanR("1 . COMPLETED")
     return(list(
         cu = codon_usage, raw_mRNA = raw_mRNA,
         batch = batch, meta = metadata, mean_cu = mean_codon_usage
     ))
 }
 
-getOrCompute <- function(object, slot, section, verbose, compute_fun) {
+getOrCompute <- function(object, slot, section, compute_fun) {
     if (slot == "meta_data") {
         exists <- checkParamPresent(
             object = object, param_name = section, compute = TRUE
@@ -248,12 +240,13 @@ getOrCompute <- function(object, slot, section, verbose, compute_fun) {
         }
     }
 
-    if (verbose) message("- Computing missing component: ", section)
+    messagetTEscanR("- Computing missing component: ", section)
     return(compute_fun())
 }
 
-computeIndividualGeneCorrelation <- function(codon_usage, mean_codon_usage,
-    corr_method) {
+computeIndividualGeneCorrelation <- function(
+    codon_usage, mean_codon_usage, corr_method
+) {
     correlation_vec <- stats::cor(
         mean_codon_usage$mean_usage_across_conditions,
         y = as.matrix(codon_usage), method = corr_method
@@ -266,41 +259,43 @@ computeIndividualGeneCorrelation <- function(codon_usage, mean_codon_usage,
     return(correlation_to_mean_codon_usage)
 }
 
-analyzeTopGeneImpact <- function(data, codon_freq, pool_contribution,
-    mean_codon_usage, N, corr_method) {
+analyzeTopGeneImpact <- function(
+    data, codon_freq, pool_contribution, mean_codon_usage, N, corr_method
+) {
     pool_mat <- as.matrix(pool_contribution)
-    n_rows   <- nrow(pool_mat)
-    n_cols   <- ncol(pool_mat)
-    ## Identifying top N contributors based on the pool contribution
+    n_rows <- nrow(pool_mat)
+    n_cols <- ncol(pool_mat)
     ranks <- matrixStats::colRanks(
-            pool_mat, ties.method = "first", preserveShape = TRUE
-        )
+        pool_mat,
+        ties.method = "first", preserveShape = TRUE
+    ) ## Identifying top N contributors based on the pool contribution
     row_m <- row(ranks)
     target_ranks <- seq(n_rows, n_rows - N + 1)
     top_idx <- matrix(
         vapply(
             target_ranks, function(r) row_m[ranks == r],
             FUN.VALUE = integer(n_cols)
-        ), nrow = N, ncol = n_cols, byrow = TRUE
+        ),
+        nrow = N, ncol = n_cols, byrow = TRUE
     )
-    gene_names  <- rownames(pool_mat)
+    gene_names <- rownames(pool_mat)
     top_N_names <- matrix(
-        gene_names[top_idx], nrow = N, ncol = n_cols,
+        gene_names[top_idx],
+        nrow = N, ncol = n_cols,
         dimnames = list(paste0("top", seq_len(N), "gene"), colnames(data))
     )
     row_col_idx <- cbind(as.vector(top_idx), rep(seq_len(n_cols), each = N))
     top_vals_mat <- matrix(pool_mat[row_col_idx], nrow = N, ncol = n_cols)
     sums <- matrixStats::colSums2(top_vals_mat)
-
     ## Calculating correlation without top N genes
     data_copy <- as.matrix(data)
     data_copy[row_col_idx] <- 0
     removed_top_N_genes_usage <- as.matrix(codon_freq) %*% data_copy
     col_sums <- matrixStats::colSums2(removed_top_N_genes_usage)
     removed_top_N_genes_usage <- sweep(
-        removed_top_N_genes_usage, 2, col_sums, FUN = "/"
+        removed_top_N_genes_usage, 2, col_sums,
+        FUN = "/"
     )
-
     corr_no_top <- computeIndividualGeneCorrelation(
         codon_usage = removed_top_N_genes_usage,
         mean_codon_usage = mean_codon_usage, corr_method = corr_method

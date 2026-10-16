@@ -4,7 +4,7 @@
 \alias{obtainSignificance}
 \title{Assess Significance (P-value) & Corrects for Multiple Hypothesis Testing}
 \usage{
-obtainSignificance(dist, value, padj_threshold = 0.05, verbose = TRUE)
+obtainSignificance(dist, value, padj_threshold = 0.05)
 }
 \arguments{
 \item{dist}{A table with the codons and their frequencies after completing a
@@ -18,9 +18,6 @@ additional_metrics parameter or directly running
 
 \item{padj_threshold}{Numeric; p-value threshold used for highlighting
 significant features in the volcano plot. Defaults to 0.05.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
 }
 \value{
 A table with the codon exonic background and their significance

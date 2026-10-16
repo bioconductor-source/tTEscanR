@@ -5,8 +5,8 @@ runIterations <- function(num_iter, data, anticodon, supply, cuts, slope, rho) {
 
     for (i in seq_len(num_iter)) { # Obtain the optimal cutoff per iteration
         out <- iterateCutofftRNA(
-            data = data, anticodon = anticodon, supply = supply, cutoffs = cuts,
-            slope_threshold = slope, rho_threshold = rho
+            data = data, anticodon = anticodon, supply = supply,
+            cutoffs = cuts, slope_threshold = slope, rho_threshold = rho
         )
 
         cutoff_res[[i]] <- out
@@ -27,7 +27,8 @@ transformCounts <- function(data) {
 
     ## Transforms every count into an independent row
     data_long <- tidyr::uncount(
-        data_long, weights = .data$counts, .remove = TRUE
+        data_long,
+        weights = .data$counts, .remove = TRUE
     )
 
     ## Ensure the counts column is removed
@@ -40,17 +41,17 @@ transformCounts <- function(data) {
 
 referenceObject <- function(data, compute_aa) {
     ## Create object
-    ref <- createObject(counts = data, assay = "tRNA", verbose = FALSE)
+    ref <- createObject(counts = data, assay = "tRNA")
 
     ## Compute anticodon usage
-    ref <- computeAnticodonUsage(object = ref, verbose = FALSE)
+    ref <- computeAnticodonUsage(object = ref)
     anticodon <- getReference(
-            SummarizedExperiment::assay(ref, "AnticodonUsage")
-        )
+        SummarizedExperiment::assay(ref, "AnticodonUsage")
+    )
 
     ## Compute amino acid supply if applicable
     if (isTRUE(compute_aa)) {
-        ref <- computeAAUsage(object = ref, level = "supply", verbose = FALSE)
+        ref <- computeAAUsage(object = ref, level = "supply")
         supply <- getReference(SummarizedExperiment::assay(ref, "AASupply"))
     } else {
         supply <- NULL
@@ -83,25 +84,19 @@ cutoffMatrix <- function(data, cutoff) {
 filteringCutoffs <- function(data, cutoff, aa_supply) {
     data_above <- cutoffMatrix(data = data, cutoff = cutoff)
 
-    object_above <- createObject(
-        counts = data_above, assay = "tRNA", verbose = FALSE
-    )
-    object_above <- computeAnticodonUsage(
-        object = object_above, verbose = FALSE
-    )
+    object_above <- createObject(counts = data_above, assay = "tRNA")
+    object_above <- computeAnticodonUsage(object = object_above)
 
     total_anticodon <- rowSums(
-            SummarizedExperiment::assay(object_above, "AnticodonUsage")
-        )
+        SummarizedExperiment::assay(object_above, "AnticodonUsage")
+    )
     total_anticodon <- total_anticodon / sum(total_anticodon)
 
     if (!is.null(aa_supply)) {
-        object_above <- computeAAUsage(
-            object = object_above, level = "supply", verbose = FALSE
-        )
+        object_above <- computeAAUsage(object = object_above, level = "supply")
         total_supply <- rowSums(
-                SummarizedExperiment::assay(object_above, "AASupply")
-            )
+            SummarizedExperiment::assay(object_above, "AASupply")
+        )
         total_supply <- total_supply / sum(total_supply)
     } else {
         total_supply <- NULL
@@ -151,7 +146,8 @@ computeCorrelations <- function(data, ref_anticodon, ref_supply, cutoffs) {
 }
 
 selectionCutoff <- function(cor_long, slope_threshold = 0.001,
-    rho_threshold = 0.9) {
+    rho_threshold = 0.9
+) {
     ## Retain those cutoff that give a high correlation score
     cor_filtered <- cor_long %>% dplyr::filter(
         abs(.data$spearman_corr) >= rho_threshold
@@ -198,7 +194,8 @@ selectionCutoff <- function(cor_long, slope_threshold = 0.001,
 }
 
 iterateCutofftRNA <- function(data, anticodon, supply, cutoffs,
-    slope_threshold, rho_threshold) {
+    slope_threshold, rho_threshold
+) {
     cor_results <- computeCorrelations(
         data = data, ref_anticodon = anticodon,
         ref_supply = supply, cutoffs = cutoffs
@@ -224,7 +221,8 @@ iterateCutofftRNA <- function(data, anticodon, supply, cutoffs,
 }
 
 correlationCutoffPlot <- function(data, add_titles = TRUE, filename = NULL,
-    show_legend = "bottom") {
+    show_legend = "bottom"
+) {
     cor_long <- data %>%
         tidyr::pivot_longer(
             cols = c("anticodon_spearman", "supply_spearman"),
@@ -261,7 +259,8 @@ correlationCutoffPlot <- function(data, add_titles = TRUE, filename = NULL,
 }
 
 selectionCutoffPlot <- function(data, add_titles = TRUE, filename = NULL,
-    show_legend = "bottom") {
+    show_legend = "bottom"
+) {
     plot <- ggplot2::ggplot(data, ggplot2::aes(
         x = .data$optimal_cutoff, fill = .data$type
     )) +

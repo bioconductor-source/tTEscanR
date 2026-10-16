@@ -137,15 +137,15 @@ test_that("tRNAFilterCuts filters sample count cutoffs correctly", {
     tRNA_test_matrix_2 <- matrix(c(100, 200, 50, 150), nrow = 2, ncol = 2, dimnames = list(c("tRNA-Ala", "tRNA-Gly"), c("Sample1", "Sample2")))
 
     ## CASE 1: Successful sample retention
-    expect_message(filtered_data <- tRNAFilterCuts(tRNA_test_matrix, cutoff = 5000, verbose = TRUE), "Initial number of samples")
+    expect_message(filtered_data <- tRNAFilterCuts(tRNA_test_matrix, cutoff = 5000), "Initial number of samples")
     expect_equal(colnames(filtered_data), "Sample2")
 
     ## CASE 2: Exception when zero samples pass cutoff
-    expect_error(tRNAFilterCuts(tRNA_test_matrix_2, cutoff = 5000, verbose = FALSE), "No samples pass the cutoff")
+    expect_error(tRNAFilterCuts(tRNA_test_matrix_2, cutoff = 5000), "No samples pass the cutoff")
 
     ## CASE 3: Single column matrix retention
     single_keep_matrix <- matrix(c(6000, 4000), nrow = 2, ncol = 1, dimnames = list(c("tRNA-Ala", "tRNA-Gly"), c("Sample_High")))
-    res_single <- tRNAFilterCuts(single_keep_matrix, cutoff = 5000, verbose = FALSE)
+    res_single <- tRNAFilterCuts(single_keep_matrix, cutoff = 5000)
     expect_true(is.matrix(res_single))
     expect_equal(dim(res_single), c(2, 1))
 })
@@ -178,11 +178,11 @@ test_that("tRNASetCutoff executes pipeline and formats output lists", {
     mock_counts <- matrix(c(100, 150, 200, 50), nrow = 2, dimnames = list(c("tRNA-Ala-AGC", "tRNA-Gly-GCC"), c("S1", "S2")))
 
     ## CASE 1: Verbose execution with plots
-    expect_message(res <- tRNASetCutoff(data = mock_counts, num_iter = 2, cutoffs_limits = c(100, 105), generate_plot = TRUE, compute_aa = TRUE, verbose = TRUE), "1 . Computing reference tTEscanR object.")
+    expect_message(res <- tRNASetCutoff(data = mock_counts, num_iter = 2, cutoffs_limits = c(100, 105), generate_plot = TRUE, compute_aa = TRUE), "1 . Computing reference tTEscanR object.")
     expect_named(res, c("optimal_cutoff", "correlation_plot", "histogram_plot"))
 
     ## CASE 2: Execution without plots
-    res_no_plots <- tRNASetCutoff(data = mock_counts, num_iter = 1, cutoffs_limits = c(50, 52), generate_plot = FALSE, compute_aa = FALSE, verbose = FALSE)
+    res_no_plots <- tRNASetCutoff(data = mock_counts, num_iter = 1, cutoffs_limits = c(50, 52), generate_plot = FALSE, compute_aa = FALSE)
     expect_named(res_no_plots, "optimal_cutoff")
 })
 
@@ -199,7 +199,7 @@ test_that("transformCounts converts wide counts into uncounted long formats", {
 
 test_that("computeCorrelations calculates spearman profiles against references", {
     ref_anticodon <- c("Ala-AGC" = 10, "Gly-GCC" = 20, "Val-CAC" = 30)
-    ref_supply    <- c("Ala" = 10, "Gly" = 20, "Val" = 30)
+    ref_supply <- c("Ala" = 10, "Gly" = 20, "Val" = 30)
 
     mockery::stub(computeCorrelations, "filteringCutoffs", list(anticodon = ref_anticodon, supply = ref_supply))
 
@@ -219,7 +219,8 @@ test_that("computeCorrelations calculates spearman profiles against references",
 
 test_that("referenceObject structures reference lists conditionally", {
     mock_codon_table <- matrix(
-        1:40, nrow = 4, ncol = 10,
+        1:40,
+        nrow = 4, ncol = 10,
         dimnames = list(c("AUU", "AUC", "AUA", "AUG"), paste0("Gene", 1:10))
     )
     mock_ac <- c("AUU" = 50, "AUC" = 60)

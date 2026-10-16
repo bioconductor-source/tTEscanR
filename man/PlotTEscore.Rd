@@ -17,7 +17,6 @@ plotTEscore(
   color_palette = NULL,
   add_stats = TRUE,
   filename = NULL,
-  verbose = TRUE,
   show_legend = "none",
   add_titles = TRUE,
   show_outliers = FALSE
@@ -58,9 +57,6 @@ appearance.}
 based on the available parameters. Defaults to \code{TRUE}.}
 
 \item{filename}{Optional; name for the plot to be saved.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
 
 \item{show_legend}{Either \code{"none"} (default), \code{"top"},
 \code{"bottom"}, \code{"right"} or \code{"left"} to specify the

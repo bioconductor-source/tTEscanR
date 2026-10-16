@@ -11,7 +11,6 @@ plotDEResults(
   dim_reduct = NULL,
   numPC = 2,
   target = NULL,
-  verbose = TRUE,
   color_factor = NULL,
   shape_factor = NULL,
   label_factor = NULL,
@@ -44,9 +43,6 @@ analysis. Required if \code{dim_reduct} is \code{"PCA"}. Defaults to 2.}
 \item{target}{Optional; a factor based on \code{metadata} columns to
 define the comparisons to perform in a targeted analysis. Defaults to
 \code{NULL}.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
 
 \item{color_factor}{Optional; name of the categorical variable in
 \code{metadata} to group by color the data points. Used if

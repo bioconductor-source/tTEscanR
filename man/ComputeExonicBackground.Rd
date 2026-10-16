@@ -17,8 +17,8 @@ A \code{matrix} with the codon/anticodon background.
 This function calculates the \strong{codon/anticodon usage background} based
 solely on exonic sequence composition, independent of expression levels.
 It provides a reference distribution of codon/anticodon frequencies across
-conditions, used to normalize/compare against observed usage patterns derived
-from expression data.
+conditions, used to normalize/compare against observed usage patterns
+derived from expression data.
 }
 \examples{
 data("default_tTEscanR_mRNA_data", package = "tTEscanR")

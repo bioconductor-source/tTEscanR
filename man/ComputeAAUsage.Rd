@@ -4,13 +4,7 @@
 \alias{computeAAUsage}
 \title{Compute Amino Acid (AA) Demand or Supply}
 \usage{
-computeAAUsage(
-  object,
-  level,
-  genetic_code = "Standard",
-  overwrite = FALSE,
-  verbose = TRUE
-)
+computeAAUsage(object, level, genetic_code = "Standard", overwrite = FALSE)
 }
 \arguments{
 \item{object}{A \code{\link[MultiAssayExperiment]{MultiAssayExperiment}}
@@ -24,9 +18,6 @@ be used. Defaults to \code{"Standard"}.}
 
 \item{overwrite}{Logical; if \code{TRUE}, overwrites any existing assay in
 the \code{object}. Defaults to \code{FALSE}}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}}
 }
 \value{
 An updated \code{\link[MultiAssayExperiment]{MultiAssayExperiment}}
@@ -34,17 +25,17 @@ containing a new layer of information in the \code{assays}
 representing the \code{"AADemand"} and/or \code{"AASupply"}.
 }
 \description{
-Calculates the amino acid (AA) demand and/or supply from a
-codon and/or anticodon usage matrices of a mRNA expression and/or tRNA
-abundance count matrix. It aggregates the contribution of their features
+Calculates the amino acid (AA) demand and/or supply from a codon and/or
+anticodon usage matrices of a mRNA expression and/or tRNA abundance count
+matrix. It aggregates the contribution of their features
 based on the standard genetic code (mapping codons/anticodons to AA). The
 resulting values reflect total usage (demand) or availability (supply) of
 each amino acid, depending on the input type.
 }
 \details{
 In order to generalize the analysis to any organism available in Ensembl,
-tTEscanR can be used with the 33 different genetic codes described by NCBI
-Taxonomy:
+tTEscanR can be used with the 33 different genetic codes described by
+NCBI Taxonomy:
 
 “Standard”, "Vertebrate Mitochondrial”, "Yeast Mitochondrial”,
 ”Mold Mitochondrial; Protozoan Mitochondrial; Coelenterate Mitochondrial;

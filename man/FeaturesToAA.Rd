@@ -8,7 +8,6 @@ featuresToAA(
   data,
   position = NULL,
   genetic_code = "Standard",
-  verbose = TRUE,
   notation_from = c("codon", "anticodon"),
   notation_to = c("aa", "anticodon", "codon")
 )
@@ -24,9 +23,6 @@ containing gene names or features to be translated.}
 
 \item{genetic_code}{A \code{character} string to specify the genetic code to
 be used. Defaults to \code{"Standard"}.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
 
 \item{notation_from}{Either \code{"codon"} or \code{"anticodon"} to select
 the input format of the features in \code{data_to_translate}.}

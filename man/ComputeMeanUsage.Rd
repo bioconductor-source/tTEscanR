@@ -9,8 +9,7 @@ computeMeanUsage(
   assay = NULL,
   metadata = NULL,
   batch = NULL,
-  mode = c("raw", "size-corrected", "long_format"),
-  verbose = TRUE
+  mode = c("raw", "size-corrected", "long_format")
 )
 }
 \arguments{
@@ -31,9 +30,6 @@ and \code{data} is not a \code{tTEscanR_Object}.}
 \item{mode}{Either \code{"raw"}, \code{"size-corrected"} or
 \code{"long-format"} to specify the format that the input data belongs
 to. Defaults to \code{"raw"}.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
 }
 \value{
 An updated \code{tTEscanR_Object} if \code{data} is a

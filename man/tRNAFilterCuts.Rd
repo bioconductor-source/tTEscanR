@@ -4,7 +4,7 @@
 \alias{tRNAFilterCuts}
 \title{Filter Out Conditions With Low tRNA Cuts}
 \usage{
-tRNAFilterCuts(data, cutoff = 5000, verbose = TRUE)
+tRNAFilterCuts(data, cutoff = 5000)
 }
 \arguments{
 \item{data}{A \code{matrix} or \code{data.frame} of tRNA gene expression
@@ -12,9 +12,6 @@ data, with tRNA genes as rows and conditions as columns.}
 
 \item{cutoff}{Numeric; minimum total number of tRNA cuts required to retain
 a condition in \code{data}. Defaults to 5000.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
 }
 \value{
 A filtered \code{matrix} or \code{data.frame} with tRNAs below the

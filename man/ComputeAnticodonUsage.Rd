@@ -4,7 +4,7 @@
 \alias{computeAnticodonUsage}
 \title{Compute Anticodon Usage from tRNA Gene Expression Data}
 \usage{
-computeAnticodonUsage(object, overwrite = FALSE, verbose = TRUE)
+computeAnticodonUsage(object, overwrite = FALSE)
 }
 \arguments{
 \item{object}{A \code{\link[MultiAssayExperiment]{MultiAssayExperiment}}
@@ -12,9 +12,6 @@ containing a tRNA assay.}
 
 \item{overwrite}{Logical; if \code{TRUE}, overwrites any existing assay and
 metadata in the \code{object}. Defaults to \code{FALSE}.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
 }
 \value{
 An updated \code{\link[MultiAssayExperiment]{MultiAssayExperiment}}

@@ -56,4 +56,5 @@ test_that("Validating dim_reduct arguments and numPC settings", {
     # CASE 3: Invalid dim_reduct arguments (unquoted, invalid string, multiple values)
     expect_error(suppressWarnings(plotDEResults(DE_results_list = DEA_results$results, dataset_name = "mRNA", heatmap = FALSE, dim_reduct = PCA, color_factor = "tissue")))
     expect_error(suppressWarnings(plotDEResults(DE_results_list = DEA_results$results, dataset_name = "mRNA", heatmap = FALSE, dim_reduct = "invalid_method", color_factor = "tissue")), "'arg' should be one of")
-    expect_error(suppressWarnings(plotDEResults(DE_results_list = DEA_results$results, dataset_name = "mRNA", heatmap = FALSE, dim_reduct = c("PCA", "UMAP"), color_factor = "tissue")), "'arg' must be of length 1")})
+    expect_error(suppressWarnings(plotDEResults(DE_results_list = DEA_results$results, dataset_name = "mRNA", heatmap = FALSE, dim_reduct = c("PCA", "UMAP"), color_factor = "tissue")), "'arg' must be of length 1")
+})

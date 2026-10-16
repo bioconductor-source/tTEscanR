@@ -75,7 +75,7 @@ tTEobject <- runPipeline(
     tRNA_data = default_tTEscanR_tRNA_data,
     meta_data = default_tTEscanR_metadata,
     species = "hg38", batch = "tissue", sample_id = "conditions",
-    runDESeq = FALSE, verbose = FALSE
+    runDESeq = FALSE
 )
 ```
 
@@ -131,13 +131,13 @@ the raw counts into relative abundances (i.e. dividing each column by its
 column-wise sum).
 :::
 
-```{r check_codon_usage, eval = FALSE}
+```{r check_codon_usage}
 head(SummarizedExperiment::assay(tTEobject, "CodonUsage"))
 ```
 
 ```{r codon_usage_data_transform}
 long_format_codon_usage <- transformFormat(
-    data = SummarizedExperiment::assay(tTEobject, "CodonUsage"), 
+    data = SummarizedExperiment::assay(tTEobject, "CodonUsage"),
     normalize = TRUE,
     rownames_to_column = "codon", # features (row) of the CodonUsage matrix
     names_to = "condition", # conditions (col) of the CodonUsage matrix
@@ -148,17 +148,18 @@ long_format_codon_usage <- transformFormat(
 # We are going to divide the condition column into tissue and cell_type
 long_format_codon_usage <- long_format_codon_usage %>%
     tidyr::separate(
-        .data$condition, into = c("tissue", "cell_type"), sep = "-"
+        .data$condition,
+        into = c("tissue", "cell_type"), sep = "-"
     )
 ```
 
-```{r check_long_codon_usage, eval = FALSE}
+```{r check_long_codon_usage}
 head(long_format_codon_usage)
 ```
 
 ```{r aa_demand_data_transform}
 long_format_AA_demand <- transformFormat(
-    data = SummarizedExperiment::assay(tTEobject, "AADemand"), 
+    data = SummarizedExperiment::assay(tTEobject, "AADemand"),
     normalize = TRUE,
     rownames_to_column = "AA", # features (row) of the AADemand matrix
     names_to = "condition", # conditions (col) of the AADemand matrix
@@ -246,10 +247,12 @@ spleen_indexes <- grep("Spleen", long_format_codon_usage$tissue, fixed = TRUE)
 long_format_cu_spleen <- long_format_codon_usage[spleen_indexes, ]
 
 lymphoid_indexes <- grep(
-    "Lymphoid", long_format_cu_spleen$cell_type, fixed = TRUE
+    "Lymphoid", long_format_cu_spleen$cell_type,
+    fixed = TRUE
 )
 myeloid_indexes <- grep(
-    "Myeloid", long_format_cu_spleen$cell_type, fixed = TRUE
+    "Myeloid", long_format_cu_spleen$cell_type,
+    fixed = TRUE
 )
 
 cells_indexes <- c(lymphoid_indexes, myeloid_indexes)
@@ -355,7 +358,7 @@ metadata_brain$conditions <- colnames(brain_codon_usage)
 
 mean_brain_codon_usage <- computeMeanUsage(
     data = brain_codon_usage, metadata = metadata_brain,
-    batch = "tissue", verbose = FALSE
+    batch = "tissue"
 )
 ```
 
@@ -395,7 +398,7 @@ mean_codon_usage$codon <- mean_codon_usage$feature
 
 mean_codon_usage <- featuresToAA(
     data = mean_codon_usage, position = "feature",
-    notation_from = "codon", notation_to = "aa", verbose = FALSE
+    notation_from = "codon", notation_to = "aa"
 )
 ```
 
@@ -416,8 +419,7 @@ brain_indexes_AA <- c(cerebellum_indexes_AA, cerebrum_indexes_AA)
 brain_AAdemand <- aa_demand[, brain_indexes_AA]
 
 mean_brain_AAdemand <- computeMeanUsage(
-    data = brain_AAdemand, metadata = metadata_brain,
-    batch = "tissue", verbose = FALSE
+    data = brain_AAdemand, metadata = metadata_brain, batch = "tissue"
 )
 ```
 
@@ -507,10 +509,12 @@ not.
 # Targeted condition: neurons
 conditions_metadata$group <- "other"
 conditions_metadata$group[grep(
-    "neuron", conditions_metadata$conditions, fixed = TRUE
+    "neuron", conditions_metadata$conditions,
+    fixed = TRUE
 )] <- "neurons"
 conditions_metadata$group[grep(
-    "ENS neuron", conditions_metadata$conditions, fixed = TRUE
+    "ENS neuron", conditions_metadata$conditions,
+    fixed = TRUE
 )] <- "other"
 ```
 

@@ -12,17 +12,16 @@ tRNAGetMatrix(
   species = NULL,
   flanking_region = 100,
   name_sep = c("-", "-"),
-  filename = NULL,
-  verbose = TRUE
+  filename = NULL
 )
 }
 \arguments{
 \item{data}{\code{SummarizedExperiment}, \code{ChromatinAssay}, or
 \code{SeuratObject}.}
 
-\item{assay}{Optional; a character string specifying the name of the assay to
-retrieve from \code{data} if it is a \code{SeuratObject}. Defaults to
-\code{"peaks"}.}
+\item{assay}{Optional; a character string specifying the name of the assay
+to retrieve from \code{data} if it is a \code{SeuratObject}. Defaults
+to \code{"peaks"}.}
 
 \item{confidence_set}{Either a file path to the tRNA annotations
 (confidence set file from gtRNAdb), or a GRanges object. Contains the
@@ -42,9 +41,6 @@ region of each tRNA. Defaults to 100.}
 output matrix. Defaults to \code{c("-", "-")}.}
 
 \item{filename}{Optional; name for the tRNA matrix to be saved.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
 }
 \value{
 Sparse matrix of tRNA counts (tRNAs x cells)

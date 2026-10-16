@@ -38,8 +38,6 @@
 #'     position of the legend.
 #' @param add_titles Logical; if \code{TRUE}, includes titles in the plot.
 #'     Defaults to \code{TRUE}.
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
-#'     Defaults to \code{TRUE}.
 #'
 #' @return A \code{ggplot} object representing the requested distribution plot.
 #'     If \code{save_format} is provided, the plot will also be saved to the
@@ -78,10 +76,12 @@
 #'     y_axis_col = "usage", condition_col = "tissue", show_legend = "right",
 #'     add_titles = FALSE
 #' )
-plotDistribution <- function(data, plot = "jitter", bar_position = "dodge",
-    x_axis_col, y_axis_col, condition_col, color_palette = NULL, ncols = 1,
-    facet_col = NULL, add_stats = FALSE, targeted_arg = NULL, free_scale = TRUE,
-    filename = NULL, show_legend = "none", add_titles = TRUE, verbose = TRUE) {
+plotDistribution <- function(
+    data, plot = "jitter", bar_position = "dodge", x_axis_col, y_axis_col,
+    condition_col, color_palette = NULL, ncols = 1, facet_col = NULL,
+    add_stats = FALSE, targeted_arg = NULL, free_scale = TRUE,
+    filename = NULL, show_legend = "none", add_titles = TRUE
+) {
     generalChecksDistPlot( # Checking the input parameters
         data = data, x_axis_col = x_axis_col, y_axis_col = y_axis_col,
         condition_col = condition_col, facet_col = facet_col,
@@ -121,8 +121,10 @@ plotDistribution <- function(data, plot = "jitter", bar_position = "dodge",
     return(plot$plot) # Returns the generated plot & exports a file if enabled
 }
 
-generalChecksDistPlot <- function(data, plot, x_axis_col, y_axis_col,
-    condition_col, facet_col, bar_position, show_legend) {
+generalChecksDistPlot <- function(
+    data, plot, x_axis_col, y_axis_col, condition_col, facet_col, bar_position,
+    show_legend
+) {
     checkDataInLongFormat(data) # Data in long format.
 
     ## Valid plot layout
@@ -201,16 +203,16 @@ generalChecksDistPlot <- function(data, plot, x_axis_col, y_axis_col,
 #'     position of the legend.
 #' @param add_titles Logical; if \code{TRUE}, includes titles in the plot.
 #'     Defaults to \code{TRUE}.
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
-#'     Defaults to \code{TRUE}.
 #'
 #' @return A \code{ggplot} object representing the requested distribution plot.
 #'     If \code{save_format} is provided, the plot will also be saved to the
 #'     specified location.
 #' @export
-plotTargetComparison <- function(target_data, overall_data, x_axis_col,
-    y_axis_col, color_palette = NULL, show_difference = TRUE,
-    add_titles = TRUE, filename = NULL, show_legend = "none", verbose = TRUE) {
+plotTargetComparison <- function(
+    target_data, overall_data, x_axis_col, y_axis_col, color_palette = NULL,
+    show_difference = TRUE, add_titles = TRUE, filename = NULL,
+    show_legend = "none"
+) {
     generalChecksPlotTargetComp( # Check names correspond to column names
         x_axis = x_axis_col, y_axis = y_axis_col,
         target = target_data, data = overall_data
@@ -242,8 +244,10 @@ plotTargetComparison <- function(target_data, overall_data, x_axis_col,
     plot <- plot + ggplot2::geom_point(mapping = ggplot2::aes(
         y = .data$target_value
     ), color = color_palette[2], size = 2) + ggplot2::labs(
-        x = x_axis_col, y = y_axis_col) +
-        ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 90),
+        x = x_axis_col, y = y_axis_col
+    ) +
+        ggplot2::theme(
+            axis.text.x = ggplot2::element_text(angle = 90),
             legend.position = show_legend
         ) # Arrange elements in the plot
     if (!is.null(filename)) { # Saves the ggplot
@@ -349,8 +353,6 @@ generalChecksPlotTargetComp <- function(x_axis, y_axis, target, data) {
 #'     position of the legend.
 #' @param add_titles Logical; if \code{TRUE}, includes titles in the plot.
 #'     Defaults to \code{TRUE}.
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
-#'     Defaults to \code{TRUE}.
 #'
 #' @return A \code{ggplot} object representing the requested proportion plot.
 #'     If \code{save_format} is provided, the plot will also be saved to the
@@ -382,7 +384,7 @@ generalChecksPlotTargetComp <- function(x_axis, y_axis, target, data) {
 #' # Translate the codons to amino acids
 #' mean_codon_usage <- featuresToAA(
 #'     data = mean_codon_usage, position = "feature",
-#'     notation_from = "codon", notation_to = "aa", verbose = FALSE
+#'     notation_from = "codon", notation_to = "aa"
 #' )
 #'
 #' # Generate the plot
@@ -391,10 +393,12 @@ generalChecksPlotTargetComp <- function(x_axis, y_axis, target, data) {
 #'     var_numerical = "mean_usage_across_conditions",
 #'     var_categorical = "codon", var_color = "feature", show_legend = "none"
 #' )
-plotProportion <- function(data, plot = "bar", var_numerical, var_categorical,
-    var_color = NULL, facet_col = NULL, color_palette = NULL, num_limits = NULL,
+plotProportion <- function(
+    data, plot = "bar", var_numerical, var_categorical, var_color = NULL,
+    facet_col = NULL, color_palette = NULL, num_limits = NULL,
     num_rings = 5, filename = NULL, zoom = FALSE, show_legend = "none",
-    add_titles = TRUE, order = NULL, normalize = TRUE, verbose = TRUE) {
+    add_titles = TRUE, order = NULL, normalize = TRUE
+) {
     ## Checking the type of plot and the input variables
     if (is.null(var_color)) var_color <- var_categorical
     generalChecksProportionPlot(
@@ -419,8 +423,9 @@ plotProportion <- function(data, plot = "bar", var_numerical, var_categorical,
     return(plot) # Returns the generated plot and exports a file if enabled.
 }
 
-generalChecksProportionPlot <- function(plot, data, var_color, var_categorical,
-    var_numerical, facet_col) {
+generalChecksProportionPlot <- function(
+    plot, data, var_color, var_categorical, var_numerical, facet_col
+) {
     checkValueInData(
         param = "plot", observed = plot, expected = c("donut", "radar", "bar")
     )
@@ -494,8 +499,6 @@ generalChecksProportionPlot <- function(plot, data, var_color, var_categorical,
 #'     based on \code{index_col}.
 #' @param add_titles Logical; if \code{TRUE}, includes titles in the plot.
 #'     Defaults to \code{TRUE}.
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
-#'     Defaults to \code{TRUE}.
 #'
 #' @return A \code{ggplot} object representing the tTE scores. If
 #'     \code{save_format} is provided, the plot will also be saved to the
@@ -540,11 +543,12 @@ generalChecksProportionPlot <- function(plot, data, var_color, var_categorical,
 #'     data = tTEresults_codon, metadata = conditions_metadata,
 #'     index_col = "conditions", class_col = "tissue", add_stats = TRUE
 #' )
-plotTEscore <- function(data, metadata, class_col, index_col, target_col = NULL,
-    score_col = "tTE", cond_col = "condition", pval_col = "p_value",
-    facet_col = NULL, color_palette = NULL, add_stats = TRUE, filename = NULL,
-    verbose = TRUE, show_legend = "none", add_titles = TRUE,
-    show_outliers = FALSE) {
+plotTEscore <- function(
+    data, metadata, class_col, index_col, target_col = NULL, score_col = "tTE",
+    cond_col = "condition", pval_col = "p_value", facet_col = NULL,
+    color_palette = NULL, add_stats = TRUE, filename = NULL,
+    show_legend = "none", add_titles = TRUE, show_outliers = FALSE
+) {
     generalChecksScoresPlot(
         data = data, meta = metadata, stats = add_stats, facet = facet_col,
         class = class_col, target = target_col, index = index_col,
@@ -558,10 +562,12 @@ plotTEscore <- function(data, metadata, class_col, index_col, target_col = NULL,
     fill_label <- if (!is.null(target_col)) target_col else "Group"
     plot <- ggplot2::ggplot(merged, ggplot2::aes(
         x = .data$class, y = .data[[score_col]], fill = .data$target
-    )) + ggplot2::geom_violin(
+    )) +
+        ggplot2::geom_violin(
             trim = FALSE, scale = "width", width = 0.7,
             position = ggplot2::position_dodge(width = 0.7), alpha = 0.7
-        ) + ggplot2::geom_point(position = ggplot2::position_jitterdodge(
+        ) +
+        ggplot2::geom_point(position = ggplot2::position_jitterdodge(
             dodge.width = 0.7, jitter.width = 0.03
         ), size = 0.8, alpha = 0.5) +
         ggplot2::scale_x_discrete(expand = ggplot2::expansion(add = 0.4)) +
@@ -587,12 +593,14 @@ plotTEscore <- function(data, metadata, class_col, index_col, target_col = NULL,
     return(list(plot = plot, stats = sig_table))
 }
 
-additionalCustomization <- function(plot, merged, outliers, facet, colors,
-    add_titles, class, target, legend, score) {
+additionalCustomization <- function(
+    plot, merged, outliers, facet, colors, add_titles, class, target, legend,
+    score
+) {
     if (isTRUE(outliers)) { # Label outliers
         plot <- plot + ggrepel::geom_text_repel(
             data = dplyr::filter(merged, .data$is_extreme),
-            ggplot2::aes(x=.data$class, y=.data[[score]], label=.data$label),
+            ggplot2::aes(x = .data$class, y = .data[[score]], label = .data$label),
             position = ggplot2::position_jitterdodge(
                 dodge.width = 0.8, jitter.width = 0.15
             ), size = 3, max.overlaps = 15, show.legend = FALSE
@@ -618,19 +626,16 @@ additionalCustomization <- function(plot, merged, outliers, facet, colors,
             colors <- unname(colors) # Clean strip: forces sequential matching
         }
     }
-    unique_categories <- unique(merged$target)
-    checked_palette <- checkPaletteNames(
-        color_palette = colors, actual_categories = unique_categories
+    category <- unique(merged$target)
+    palette <- checkPaletteNames(
+        color_palette = colors, actual_categories = category
     )
     plot <- plot + getSafeColorScale(
-        n_colors = length(unique_categories), aes_type = "fill",
-        color_palette = checked_palette
+        n_colors = length(category), aes_type = "fill", color_palette = palette
     )
     if (add_titles) {
         title <- paste("tTE scores by", class)
-        if (!is.null(target)) {
-            title <- paste(title, "highlighting", target)
-        }
+        if (!is.null(target)) title <- paste(title, "highlighting", target)
         if (!is.null(facet)) title <- paste(title, "faceted by", facet)
         plot <- plot + ggplot2::labs(title = title)
     }
@@ -638,8 +643,10 @@ additionalCustomization <- function(plot, merged, outliers, facet, colors,
     return(plot)
 }
 
-generalChecksScoresPlot <- function(data, meta, stats, target, facet,
-    index, class, score_col, cond_col, pval_col) {
+generalChecksScoresPlot <- function(
+    data, meta, stats, target, facet, index, class, score_col, cond_col,
+    pval_col
+) {
     ## Extracted when computing the tTE through tTEscanR
     required_cols <- c(score_col, cond_col, pval_col)
 
@@ -666,8 +673,9 @@ generalChecksScoresPlot <- function(data, meta, stats, target, facet,
     return(invisible(NULL))
 }
 
-defineMergedData <- function(data, meta, index, class, target,
-    outliers, facet, cond, score) {
+defineMergedData <- function(
+    data, meta, index, class, target, outliers, facet, cond, score
+) {
     merged <- dplyr::left_join(
         data, meta,
         by = stats::setNames(index, cond)
@@ -716,8 +724,7 @@ defineMergedData <- function(data, meta, index, class, target,
     return(merged)
 }
 
-addStats <- function(plot, add_stats, target, class, score,
-    facet, merged) {
+addStats <- function(plot, add_stats, target, class, score,facet, merged) {
     if (!is.null(target)) {
         stat_target <- target
         if (stat_target != class) {
@@ -733,7 +740,8 @@ addStats <- function(plot, add_stats, target, class, score,
         x_col <- "class"
     }
     var <- tapply(
-        merged[[score]], merged[[stat_target]], stats::var, na.rm = TRUE
+        merged[[score]], merged[[stat_target]], stats::var,
+        na.rm = TRUE
     )
     if (any(var == 0, na.rm = TRUE) || any(is.na(var))) {
         warning(
@@ -775,9 +783,9 @@ addStats <- function(plot, add_stats, target, class, score,
 #' conditions they belong to and their usage counts. A common usage of this
 #' kind of plot is to represent the codon frequencies correlations of the
 #' exonic background and the mean codon usage across conditions. Based on the
-#' selected \code{plot} parameter the user can select the most convenient layout
-#' to display the data. It is crucial to ensure consistency between the name of
-#' the columns in \code{data} and the parameters \code{x_axis_col},
+#' selected \code{plot} parameter the user can select the most convenient
+#' layout to display the data. It is crucial to ensure consistency between the
+#' name of the columns in \code{data} and the parameters \code{x_axis_col},
 #' \code{y_axis_col} and \code{condition_col}.
 #'
 #' @param data A long format table. This format can be obtained using
@@ -800,8 +808,6 @@ addStats <- function(plot, add_stats, target, class, score,
 #'     \code{"bottom"}, \code{"right"} or \code{"left"} to specify the
 #'     position of the legend.
 #' @param add_titles Logical; if \code{TRUE}, includes titles in the plot.
-#'     Defaults to \code{TRUE}.
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
 #'     Defaults to \code{TRUE}.
 #'
 #' @return A \code{ggplot} object representing the correlation. If
@@ -840,11 +846,11 @@ addStats <- function(plot, add_stats, target, class, score,
 #'     extra_val = additional_metrics$MeanCodonCorr, add_titles = TRUE,
 #'     show_legend = "none"
 #' )
-plotCorrelation <- function(data, plot = "MeanCodonUsage", x_axis_col,
-    y_axis_col, condition_col, extra_val = NULL, label_col = NULL,
-    color_palette = NULL, filename = NULL, show_legend = "none",
-    targeted_arg = NULL,
-    add_titles = TRUE, verbose = TRUE) {
+plotCorrelation <- function(
+    data, plot = "MeanCodonUsage", x_axis_col, y_axis_col, condition_col,
+    extra_val = NULL, label_col = NULL, color_palette = NULL, filename = NULL,
+    show_legend = "none", targeted_arg = NULL, add_titles = TRUE
+) {
     generalChecksCorrelationPlot( # Checking the input parameters
         plot = plot, x_axis_col = x_axis_col, y_axis_col = y_axis_col,
         label_col = label_col, data = data, condition_col = condition_col
@@ -859,7 +865,9 @@ plotCorrelation <- function(data, plot = "MeanCodonUsage", x_axis_col,
     p <- ggplot2::ggplot(data, ggplot2::aes( # Generate the plot
         x = .data[[x_axis_col]], y = .data[[y_axis_col]],
         color = .data[[condition_col]]
-    )) + ggplot2::geom_point(size = 3) + ggplot2::theme_bw()
+    )) +
+        ggplot2::geom_point(size = 3) +
+        ggplot2::theme_bw()
     unique_categories <- unique(data[[condition_col]])
     checked_palette <- checkPaletteNames(
         color_palette = color_palette, actual_categories = unique_categories
@@ -929,8 +937,9 @@ addTitleCorrelation <- function(p, plot, add_titles) {
     return(p)
 }
 
-generalChecksCorrelationPlot <- function(plot, data, x_axis_col, y_axis_col,
-    condition_col, label_col) {
+generalChecksCorrelationPlot <- function(
+    plot, data, x_axis_col, y_axis_col, condition_col, label_col
+) {
     ## Suitable plot
     if (!(plot %in% c("MeanCodonUsage", "PoolDiversity"))) {
         stop("Please use MeanCodonUsage or PoolDiversity as 'plot'.")
@@ -981,8 +990,6 @@ generalChecksCorrelationPlot <- function(plot, data, x_axis_col, y_axis_col,
 #'     position of the legend in the plot.
 #' @param add_titles Logical; if \code{TRUE}, includes titles in the plot.
 #'     Defaults to \code{TRUE}.
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
-#'     Defaults to \code{TRUE}.
 #'
 #' @return Permutation plot.
 #' @export
@@ -1021,8 +1028,10 @@ generalChecksCorrelationPlot <- function(plot, data, x_axis_col, y_axis_col,
 #' )
 #'
 #' plotPermutation(permut_data = permutation_test, sig_data = significance)
-plotPermutation <- function(permut_data, sig_data, color_palette = NULL,
-    filename = NULL, show_legend = "none", add_titles = TRUE, verbose = TRUE) {
+plotPermutation <- function(
+    permut_data, sig_data, color_palette = NULL, filename = NULL,
+    show_legend = "none", add_titles = TRUE
+) {
     annot_results <- getAnnotData(permut_data, sig_data)
     observed_data <- annot_results$sig_data
     label_data <- annot_results$annot_data_labels

@@ -10,8 +10,7 @@ plotPermutation(
   color_palette = NULL,
   filename = NULL,
   show_legend = "none",
-  add_titles = TRUE,
-  verbose = TRUE
+  add_titles = TRUE
 )
 }
 \arguments{
@@ -33,9 +32,6 @@ appearance.}
 position of the legend in the plot.}
 
 \item{add_titles}{Logical; if \code{TRUE}, includes titles in the plot.
-Defaults to \code{TRUE}.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
 Defaults to \code{TRUE}.}
 }
 \value{

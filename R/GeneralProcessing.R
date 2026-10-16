@@ -14,8 +14,6 @@
 #'      the correlation stability. Defaults to 0.001.
 #' @param rho_threshold Numeric; value to consider for the determination of the
 #'      correlation strength. Defaults to 0.95.
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
-#'      Defaults to \code{TRUE}.
 #'
 #' @returns Table with the optimal cutoff at the anticodon isoacceptor and
 #'      amino acid isotype.
@@ -29,46 +27,44 @@
 #'     generate_plot = FALSE, num_iter = 10,
 #'     cutoffs_limits = c(3500, 4000)
 #' )
-tRNASetCutoff <- function(data, num_iter = 1000, cutoffs_limits = c(50, 10000),
-    generate_plot = TRUE, slope_threshold = 0.001, rho_threshold = 0.95,
-    compute_aa = FALSE, verbose = TRUE) {
-    if (verbose) message("1 . Computing reference tTEscanR object.")
+tRNASetCutoff <- function(
+    data, num_iter = 1000, cutoffs_limits = c(50, 10000), generate_plot = TRUE,
+    slope_threshold = 0.001, rho_threshold = 0.95, compute_aa = FALSE
+) {
+    messagetTEscanR("1 . Computing reference tTEscanR object.")
     ref <- referenceObject(data = data, compute_aa = compute_aa)
     anticodon <- ref$anticodon
     supply <- ref$supply
     col_sums <- colSums(data)
     data <- transformCounts(data)
-    if (verbose) message("1 . COMPLETED\n2 . Extracting the potential cutoffs.")
-    cuts <- c()
-    retrieved_conditions <- c()
-    for (i in seq(cutoffs_limits[1], cutoffs_limits[2], by = 1)) {
-        num_cond <- sum(col_sums > i)
-        if (!num_cond %in% retrieved_conditions) {
-            retrieved_conditions <- c(retrieved_conditions, num_cond)
-            cuts <- c(cuts, i)
-        }
-    }
-    if (verbose) {
-        message(
-            "- Cutoffs retrieved: ", paste(cuts, collapse = ", "), "\n2 . ",
-            "COMPLETED\n3 . Compute correlations and determine optimal cutoff."
-        )
-    }
+    messagetTEscanR("1 . COMPLETED\n2 . Extracting the potential cutoffs.")
+    values <- seq(cutoffs_limits[1], cutoffs_limits[2], by = 1)
+    num_cond_all <- vapply(
+        values, function(i) sum(col_sums > i),
+        FUN.VALUE = integer(1)
+    )
+    first_occ <- !duplicated(num_cond_all)
+    cuts <- values[first_occ]
+    retrieved_conditions <- num_cond_all[first_occ]
+    messagetTEscanR(
+        "- Cutoffs retrieved: ", paste(cuts, collapse = ", "), "\n",
+        "2 . COMPLETED\n3 . Compute correlations and determine optimal cutoff."
+    )
     cutoff_res <- runIterations(
         num_iter = num_iter, data = data, anticodon = anticodon, cuts = cuts,
         supply = supply, slope = slope_threshold, rho = rho_threshold
     )
-    if (verbose) message("3 . COMPLETED")
+    messagetTEscanR("3 . COMPLETED")
     cutoff_res <- dplyr::bind_rows(cutoff_res, .id = "iteration")
     if (isTRUE(generate_plot)) {
-        if (verbose) message("4 . Generating plots.")
+        messagetTEscanR("4 . Generating plots.")
         cor_results <- computeCorrelations(
             data = data, ref_anticodon = anticodon, ref_supply = supply,
             cutoffs = cuts
         )
         corr_plot <- correlationCutoffPlot(data = cor_results)
         hist_plot <- selectionCutoffPlot(data = cutoff_res)
-        if (verbose) message("4 . COMPLETED")
+        messagetTEscanR("4 . COMPLETED")
         return(list(
             optimal_cutoff = cutoff_res,
             correlation_plot = corr_plot, histogram_plot = hist_plot
@@ -92,54 +88,50 @@ tRNASetCutoff <- function(data, num_iter = 1000, cutoffs_limits = c(50, 10000),
 #'      (mouse) to load the default \code{confidence_set}
 #' @param flanking_region Integer; number of nucleotides that form the flanking
 #'      region of each tRNA. Defaults to 100.
-#' @param assay Optional; a character string specifying the name of the assay to
-#'      retrieve from \code{data} if it is a \code{SeuratObject}. Defaults to
-#'      \code{"peaks"}.
+#' @param assay Optional; a character string specifying the name of the assay
+#'      to retrieve from \code{data} if it is a \code{SeuratObject}. Defaults
+#'      to \code{"peaks"}.
 #' @param name_sep A string delimiter to format the tRNA gene names in the
 #'      output matrix. Defaults to \code{c("-", "-")}.
 #' @param filename Optional; name for the tRNA matrix to be saved.
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
-#'      Defaults to \code{TRUE}.
 #'
 #' @return Sparse matrix of tRNA counts (tRNAs x cells)
 #' @export
 #'
-tRNAGetMatrix <- function(data, assay = "peaks", confidence_set = NULL,
-    tRNA_name_map = NULL, species = NULL, flanking_region = 100,
-    name_sep = c("-", "-"), filename = NULL, verbose = TRUE) {
-    if (verbose) message("1 . Importing the high-confidence tRNA annotations.")
+tRNAGetMatrix <- function(
+    data, assay = "peaks", confidence_set = NULL, tRNA_name_map = NULL,
+    species = NULL, flanking_region = 100, name_sep = c("-", "-"),
+    filename = NULL
+) {
+    messagetTEscanR("1 . Importing the high-confidence tRNA annotations.")
     tRNA_granges <- getRangestRNA(
         conf = confidence_set, flanking_region = flanking_region,
-        map = tRNA_name_map, species = species, verbose = verbose
+        map = tRNA_name_map, species = species
     )
-    if (verbose) {
-        message(
-            "1 . COMPLETED\n2 . Filtering tRNA genes with unknown annotations."
-        )
-    }
+    messagetTEscanR(
+        "1 . COMPLETED\n2 . Filtering tRNA genes with unknown annotations."
+    )
     tRNA_granges <- filterRangestRNA(
         granges = tRNA_granges, flanking_region = flanking_region,
         map = tRNA_name_map, species = species
     )
-    if (verbose) {
-        message(
-            "2 . COMPLETED\n3 . Finding overlaps and aggregating tRNA counts."
-        )
-    }
+    messagetTEscanR(
+        "2 . COMPLETED\n3 . Finding overlaps and aggregating tRNA counts."
+    )
     tRNA_matrix <- generateMatrix(
         data = data, tRNA_granges = tRNA_granges, assay = assay,
-        name_sep = name_sep, verbose = verbose
+        name_sep = name_sep
     )
-    if (verbose) message("3 . COMPLETED\n")
+    messagetTEscanR("3 . COMPLETED\n")
     if (!is.null(filename)) {
-        if (verbose) message("4 . Exporting tRNA expression matrix.")
+        messagetTEscanR("4 . Exporting tRNA expression matrix.")
         saveRDS(tRNA_matrix, filename)
-        if (verbose) message("4 . COMPLETED\n")
+        messagetTEscanR("4 . COMPLETED\n")
     }
     return(tRNA_matrix) # tRNA gene matrix to us as input in tTEscanR
 }
 
-getRangestRNA <- function(conf, flanking_region, map, species, verbose) {
+getRangestRNA <- function(conf, flanking_region, map, species) {
     ## No annotations provided, using default data (if possible)
     if (is.null(conf)) {
         if (is.null(species)) {
@@ -153,12 +145,12 @@ getRangestRNA <- function(conf, flanking_region, map, species, verbose) {
         )
         ## The conf parameter is already a GRanges object
     } else if (inherits(conf, "GRanges")) {
-        if (verbose) message("The input is already a GRanges object.")
+        messagetTEscanR("The input is already a GRanges object.")
         granges <- conf
         ## The conf parameter is the file to the confidence-set file
     } else if (is.character(conf)) { # Input is a path
         if (file.exists(conf) || dir.exists(conf)) {
-            if (verbose) message("Importing tRNA annotations from: ", conf)
+            messagetTEscanR("Importing tRNA annotations from: ", conf)
             granges <- tRNAscanImport::import.tRNAscanAsGRanges(conf)
         } else {
             stop("The provided path does not exist: ", conf)
@@ -197,7 +189,7 @@ filterRangestRNA <- function(granges, flanking_region, map, species) {
     return(granges)
 }
 
-generateMatrix <- function(data, tRNA_granges, assay, name_sep, verbose) {
+generateMatrix <- function(data, tRNA_granges, assay, name_sep) {
     if (inherits(data, "SummarizedExperiment")) {
         counts_peak_matrix <- SummarizedExperiment::assay(data, "counts")
         peak_ranges <- SummarizedExperiment::rowRanges(data)
@@ -224,7 +216,7 @@ generateMatrix <- function(data, tRNA_granges, assay, name_sep, verbose) {
 
         tRNA_matrix <- Signac::FeatureMatrix(
             fragments = frags, features = tRNA_granges,
-            cells = colnames(chrom_assay), sep = name_sep, verbose = verbose
+            cells = colnames(chrom_assay), sep = name_sep
         )
 
         matched_indices <- match(rownames(tRNA_matrix), all_tRNA_coords)
@@ -250,8 +242,6 @@ generateMatrix <- function(data, tRNA_granges, assay, name_sep, verbose) {
 #'      data, with tRNA genes as rows and conditions as columns.
 #' @param cutoff Numeric; minimum total number of tRNA cuts required to retain
 #'      a condition in \code{data}. Defaults to 5000.
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
-#'      Defaults to \code{TRUE}.
 #'
 #' @return A filtered \code{matrix} or \code{data.frame} with tRNAs below the
 #'      cutoff removed.
@@ -264,17 +254,15 @@ generateMatrix <- function(data, tRNA_granges, assay, name_sep, verbose) {
 #'     data = default_tTEscanR_tRNA_data,
 #'     cutoff = 5000
 #' )
-tRNAFilterCuts <- function(data, cutoff = 5000, verbose = TRUE) {
+tRNAFilterCuts <- function(data, cutoff = 5000) {
     if (ncol(data) == 0 || nrow(data) == 0) {
         stop("Input matrix is empty. Cannot perform filtering calculations.")
     }
 
-    if (verbose) {
-        message(
-            "--- Filtering the tRNA gene abundance count matrix ---",
-            "\n- Initial number of samples: ", ncol(data)
-        )
-    }
+    messagetTEscanR(
+        "--- Filtering the tRNA gene abundance count matrix ---",
+        "\n- Initial number of samples: ", ncol(data)
+    )
 
     keep_samples <- Matrix::colSums(data) >= cutoff
     if (!any(keep_samples)) {
@@ -282,13 +270,11 @@ tRNAFilterCuts <- function(data, cutoff = 5000, verbose = TRUE) {
     }
 
     data <- data[, keep_samples, drop = FALSE]
-    if (verbose) {
-        message(
-            "- Samples retained: ", ncol(data),
-            "\n--- The tRNA gene abundance count matrix has been ",
-            "successfully filtered ---"
-        )
-    }
+    messagetTEscanR(
+        "- Samples retained: ", ncol(data),
+        "\n--- The tRNA gene abundance count matrix has been ",
+        "successfully filtered ---"
+    )
 
     return(data) # Returns the filtered tRNA gene expression count matrix.
 }
@@ -305,8 +291,9 @@ tRNAFilterCuts <- function(data, cutoff = 5000, verbose = TRUE) {
 #' @returns A \code{data} with the translated tRNA gene names.
 #' @export
 #'
-tRNASetGenes <- function(data, tRNA_bed, flanking_region = 100,
-    name_sep = c("-", "-")) {
+tRNASetGenes <- function(
+    data, tRNA_bed, flanking_region = 100, name_sep = c("-", "-")
+) {
     tRNA_table <- utils::read.delim(
         tRNA_bed,
         header = FALSE,
@@ -321,7 +308,7 @@ tRNASetGenes <- function(data, tRNA_bed, flanking_region = 100,
     sep2 <- if (length(name_sep) >= 2) name_sep[2] else name_sep[1]
 
     ref_regions <- paste0(
-        tRNA_table$V1, sep1, tRNA_table$V2, sep2,tRNA_table$V3
+        tRNA_table$V1, sep1, tRNA_table$V2, sep2, tRNA_table$V3
     )
     mapping <- stats::setNames(tRNA_table$V4, ref_regions)
 
@@ -492,8 +479,9 @@ groupConditions <- function(data, group_labels) {
 #'     rownames_to_column = "anticodons",
 #'     names_to = "condition", values_to = "usage"
 #' )
-transformFormat <- function(data, normalize, rownames_to_column, names_to,
-    values_to) {
+transformFormat <- function(
+    data, normalize, rownames_to_column, names_to, values_to
+) {
     # Vectorized normalization (if required)
     if (isTRUE(normalize)) {
         c_sums <- colSums(data)

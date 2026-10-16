@@ -11,8 +11,7 @@ updateObject(
   meta_data = NULL,
   sample_id = NULL,
   params = NULL,
-  overwrite = FALSE,
-  verbose = TRUE
+  overwrite = FALSE
 )
 }
 \arguments{
@@ -31,9 +30,6 @@ updateObject(
 
 \item{overwrite}{Logical; if \code{TRUE}, overwrites existing assays or
 metadata if the label coincides. Defaults to \code{FALSE}.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
 }
 \value{
 An updated \code{\link[MultiAssayExperiment]{MultiAssayExperiment}}
@@ -41,8 +37,8 @@ object.
 }
 \description{
 Updates an existing \code{\link[MultiAssayExperiment]{MultiAssayExperiment}}
-object by adding or replacing one or more count matrices, sample metadata, or
-global parameters.
+object by adding or replacing one or more count matrices, sample metadata,
+or global parameters.
 }
 \examples{
 data("default_tTEscanR_mRNA_data", package = "tTEscanR")

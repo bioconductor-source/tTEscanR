@@ -19,8 +19,7 @@ plotProportion(
   show_legend = "none",
   add_titles = TRUE,
   order = NULL,
-  normalize = TRUE,
-  verbose = TRUE
+  normalize = TRUE
 )
 }
 \arguments{
@@ -68,9 +67,6 @@ on the \code{var_categorical}.}
 \item{normalize}{Logical; if \code{TRUE}, normalizes the data in order to
 display the relative contribution of the \code{var_categorical}.
 Defaults to \code{TRUE}.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
 }
 \value{
 A \code{ggplot} object representing the requested proportion plot.
@@ -112,7 +108,7 @@ mean_codon_usage$codon <- mean_codon_usage$feature
 # Translate the codons to amino acids
 mean_codon_usage <- featuresToAA(
     data = mean_codon_usage, position = "feature",
-    notation_from = "codon", notation_to = "aa", verbose = FALSE
+    notation_from = "codon", notation_to = "aa"
 )
 
 # Generate the plot

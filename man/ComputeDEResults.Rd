@@ -12,7 +12,6 @@ computeDEResults(
   reference = NULL,
   reduce = 100,
   padj_threshold = 0.05,
-  verbose = TRUE,
   compute_pairwise = TRUE
 )
 }
@@ -41,9 +40,6 @@ values that exceed R's handling capacity. Defaults to 100.}
 
 \item{padj_threshold}{Numeric; p-value threshold used for highlighting
 significant features in the volcano plot. Defaults to 0.05.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
 
 \item{compute_pairwise}{Logical; if \code{TRUE}, computes all the pairwise
 comparisons based on the conditions included in the input data.}

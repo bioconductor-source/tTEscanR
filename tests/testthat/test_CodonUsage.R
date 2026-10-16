@@ -6,15 +6,15 @@ test_that("The different corr_method possibilities - inside computeCodonUsage()"
     tTEobject <- createObject(counts = default_tTEscanR_mRNA_data, assay = "mRNA", meta_data = default_tTEscanR_metadata, sample_id = "conditions", params = list("CorrectionFactor" = "tissue"))
 
     ## CASE 1: valid parameter combinations
-    expect_no_error(suppressWarnings(computeCodonUsage(object = tTEobject, codon_freq = NULL, species = "hg38", additional_metrics = FALSE, verbose = FALSE)))
-    expect_no_error(suppressWarnings(computeCodonUsage(object = tTEobject, codon_freq = NULL, species = "hg38", additional_metrics = TRUE, corr_method = "spearman", verbose = FALSE)))
-    expect_no_error(suppressWarnings(computeCodonUsage(object = tTEobject, codon_freq = NULL, species = "hg38", additional_metrics = TRUE, corr_method = "pearson", verbose = FALSE)))
+    expect_no_error(suppressWarnings(computeCodonUsage(object = tTEobject, codon_freq = NULL, species = "hg38", additional_metrics = FALSE)))
+    expect_no_error(suppressWarnings(computeCodonUsage(object = tTEobject, codon_freq = NULL, species = "hg38", additional_metrics = TRUE, corr_method = "spearman")))
+    expect_no_error(suppressWarnings(computeCodonUsage(object = tTEobject, codon_freq = NULL, species = "hg38", additional_metrics = TRUE, corr_method = "pearson")))
 
     ## CASE 2:Invalid corr_method parameter (1 assertion tests argument validation)
-    expect_error(suppressWarnings(computeCodonUsage(object = tTEobject, codon_freq = NULL, species = "hg38", additional_metrics = TRUE, corr_method = "invalid_method", verbose = FALSE)))
+    expect_error(suppressWarnings(computeCodonUsage(object = tTEobject, codon_freq = NULL, species = "hg38", additional_metrics = TRUE, corr_method = "invalid_method")))
 
-    expect_no_error(suppressWarnings(computeCodonUsage(object = tTEobject, codon_freq = NULL, species = "hg38", additional_metrics = FALSE, verbose = FALSE)))
-    expect_no_error(suppressWarnings(computeCodonUsage(object = tTEobject, codon_freq = NULL, species = "hg38", additional_metrics = FALSE, corr_method = "spearman", verbose = FALSE))) # corr_method will be ignored as it is only required if additional_metrics = TRUE
+    expect_no_error(suppressWarnings(computeCodonUsage(object = tTEobject, codon_freq = NULL, species = "hg38", additional_metrics = FALSE)))
+    expect_no_error(suppressWarnings(computeCodonUsage(object = tTEobject, codon_freq = NULL, species = "hg38", additional_metrics = FALSE, corr_method = "spearman"))) # corr_method will be ignored as it is only required if additional_metrics = TRUE
 })
 
 test_that("The different corr_method possibilities - inside computeMetricsCodonUsage()", {
@@ -25,12 +25,12 @@ test_that("The different corr_method possibilities - inside computeMetricsCodonU
     codon_usage <- SummarizedExperiment::assay(tTEobject, "CodonUsage")
 
     ## CASE 1: Valid methods
-    expect_no_error(suppressWarnings(computeMetricsCodonUsage(codon_usage = codon_usage, codon_freq = codon_freq_table_canonical_hg38, metadata = meta, corr_method = "spearman", batch = "tissue", verbose = FALSE)))
-    expect_no_error(suppressWarnings(computeMetricsCodonUsage(codon_usage = codon_usage, codon_freq = codon_freq_table_canonical_hg38, metadata = meta, corr_method = "kendall", batch = "tissue", verbose = FALSE)))
+    expect_no_error(suppressWarnings(computeMetricsCodonUsage(codon_usage = codon_usage, codon_freq = codon_freq_table_canonical_hg38, metadata = meta, corr_method = "spearman", batch = "tissue")))
+    expect_no_error(suppressWarnings(computeMetricsCodonUsage(codon_usage = codon_usage, codon_freq = codon_freq_table_canonical_hg38, metadata = meta, corr_method = "kendall", batch = "tissue")))
 
     ## CASE 2: Invalid method and missing required batch parameter
-    expect_error(suppressWarnings(computeMetricsCodonUsage(codon_usage = codon_usage, codon_freq = codon_freq_table_canonical_hg38, metadata = meta, corr_method = "invalid_method", verbose = FALSE)))
-    expect_error(suppressWarnings(computeMetricsCodonUsage(codon_usage = codon_usage, codon_freq = codon_freq_table_canonical_hg38, metadata = meta, corr_method = "spearman", verbose = FALSE)))
+    expect_error(suppressWarnings(computeMetricsCodonUsage(codon_usage = codon_usage, codon_freq = codon_freq_table_canonical_hg38, metadata = meta, corr_method = "invalid_method")))
+    expect_error(suppressWarnings(computeMetricsCodonUsage(codon_usage = codon_usage, codon_freq = codon_freq_table_canonical_hg38, metadata = meta, corr_method = "spearman")))
 })
 
 test_that("The different corr_method possibilities - inside computeCorrelationBackground()", {
@@ -71,9 +71,11 @@ test_that("The different parameters to perform the mean codon usage - computeMea
 })
 
 test_that("The mean usage across different features - computeMeanUsage()", {
-    tTEobject <- suppressWarnings(createObject(counts = list(default_tTEscanR_mRNA_data, default_tTEscanR_tRNA_data),
-                                               assay = list("mRNA", "tRNA"), meta_data = default_tTEscanR_metadata,
-                                               sample_id = "conditions", params = list("CorrectionFactor" = "tissue")))
+    tTEobject <- suppressWarnings(createObject(
+        counts = list(default_tTEscanR_mRNA_data, default_tTEscanR_tRNA_data),
+        assay = list("mRNA", "tRNA"), meta_data = default_tTEscanR_metadata,
+        sample_id = "conditions", params = list("CorrectionFactor" = "tissue")
+    ))
     tTEobject <- computeCodonUsage(object = tTEobject, codon_freq = NULL, species = "hg38", additional_metrics = FALSE)
     tTEobject <- computeAnticodonUsage(object = tTEobject)
     tTEobject <- computeAAUsage(object = tTEobject, level = "both")

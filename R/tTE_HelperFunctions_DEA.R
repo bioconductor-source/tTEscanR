@@ -1,5 +1,4 @@
-computeSizeCorrection <- function(data, metadata, batch = NULL, reduce = 100,
-    verbose = FALSE) {
+computeSizeCorrection <- function(data, metadata, batch = NULL, reduce = 100) {
     checkDataFrame(data = data) # Evaluate the input parameter: 'data'
     checkDataFrame(data = metadata) # Evaluate parameters: 'metadata' & 'batch'
 
@@ -7,26 +6,23 @@ computeSizeCorrection <- function(data, metadata, batch = NULL, reduce = 100,
         stop("The correction factor ('batch') was not found in the 'metadata'.")
     }
 
-    if (verbose) {
-        message(
-            "- The 'data', 'metadata' and 'batch' parameters have been ",
-            "properly loaded.\n", "- Size-correcting the counts using DESeq2.",
-            "\n- Filtering (if necessary) the 'data' and 'metadata' for common",
-            " features."
-        )
-    }
+    messagetTEscanR(
+        "- The 'data', 'metadata' and 'batch' parameters have been ",
+        "properly loaded.\n", "- Size-correcting the counts using DESeq2.",
+        "\n- Filtering (if necessary) the 'data' and 'metadata' for common",
+        " features."
+    )
 
     ## Check consistency in conditions included in the data and metadata
-    filtered <- filterByMetadata(
-        data = data, metadata = metadata, verbose = verbose
-    )
+    filtered <- filterByMetadata(data = data, metadata = metadata)
+
     DESeq2_run <- computeDESeq2(
         data = filtered$data, metadata = filtered$metadata,
-        batch = batch, reduce = reduce, verbose = verbose
+        batch = batch, reduce = reduce
     )
 
     ## Extracting the normalized data from the DESeq2 object
-    if (verbose) message("- Extracting the size-corrected counts.")
+    messagetTEscanR("- Extracting the size-corrected counts.")
     size_corrected_output_matrix <- DESeq2::counts(
         DESeq2_run,
         normalized = TRUE
@@ -36,8 +32,7 @@ computeSizeCorrection <- function(data, metadata, batch = NULL, reduce = 100,
     return(size_corrected_output_matrix) # Return the size-corrected matrix
 }
 
-computeAllPairwiseComp <- function(dds, factor_name, padj_threshold = 0.05,
-    verbose) {
+computeAllPairwiseComp <- function(dds, factor_name, padj_threshold = 0.05) {
     if (!factor_name %in% colnames(SummarizedExperiment::colData(dds))) {
         stop("Factor '", factor_name, "' not found in colData.")
     }
@@ -64,7 +59,7 @@ computeAllPairwiseComp <- function(dds, factor_name, padj_threshold = 0.05,
         level2 <- combn_matrix[2, i]
         contrast_name <- paste0(level1, "_vs_", level2)
 
-        if (verbose) message("Extracting contrasts: ", contrast_name)
+        messagetTEscanR("Extracting contrasts: ", contrast_name)
         res <- DESeq2::results(
             dds,
             contrast = c(factor_name, level1, level2),
@@ -75,58 +70,54 @@ computeAllPairwiseComp <- function(dds, factor_name, padj_threshold = 0.05,
     return(results_list)
 }
 
-getDesignFormula <- function(batch, condition, verbose) {
+getDesignFormula <- function(batch, condition) {
     ## Dynamic definition of the design formula
     if (!is.null(batch) && !is.null(condition)) {
         if (batch == condition) {
             design_formula <- stats::as.formula(paste("~", condition))
-            if (verbose) {
-                message(
-                    "- Batch and Condition are identical. ",
-                    "Building single-factor model: ~ ", condition
-                )
-            }
+            messagetTEscanR(
+                "- Batch and Condition are identical. ",
+                "Building single-factor model: ~ ", condition
+            )
         } else {
             design_formula <- stats::as.formula(
                 paste("~", batch, "+", condition) # condition
             )
-            if (verbose) {
-                message(
-                    "- Building model with batch correction: ~ ",
-                    batch, " + ", condition
-                )
-            }
+            messagetTEscanR(
+                "- Building model with batch correction: ~ ",
+                batch, " + ", condition
+            )
         }
     } else if (!is.null(condition)) {
         design_formula <- stats::as.formula(paste("~", condition))
-        if (verbose) message("- Building model: ~ ", condition)
+        messagetTEscanR("- Building model: ~ ", condition)
     } else if (!is.null(batch)) {
         design_formula <- stats::as.formula(paste("~", batch))
-        if (verbose) {
-            message("- Building exploratory model based on batch: ~ ", batch)
-        }
+        messagetTEscanR(
+            "- Building exploratory model based on batch: ~ ", batch
+        )
     } else {
         design_formula <- stats::as.formula("~ 1")
-        if (verbose) {
-            message(
-                "- No factors provided. Building intercept-only ",
-                "exploratory model: ~ 1"
-            )
-        }
+        messagetTEscanR(
+            "- No factors provided. Building intercept-only exploratory ",
+            "model: ~ 1"
+        )
     }
     return(design_formula)
 }
 
-computeDESeq2 <- function(data, metadata, condition = NULL, batch = NULL,
-    reference = NULL, reduce = 100, verbose = TRUE) {
+computeDESeq2 <- function(
+    data, metadata, condition = NULL, batch = NULL, reference = NULL,
+    reduce = 100
+) {
     data <- as.matrix(data)
-    data <- checkIntegerLength(data = data, reduce = reduce, verbose = verbose)
+    data <- checkIntegerLength(data = data, reduce = reduce)
     storage.mode(data) <- "integer" # Force data as integer
     valid <- (Matrix::colSums(data)) > 0 # Remove empty samples
     if (sum(!valid) > 0) { # Prevent DESeq2 crash
-        if (verbose) {
-            message("- Removing ", sum(!valid), " samples with zero counts.")
-        }
+        messagetTEscanR(
+            "- Removing ", sum(!valid), " samples with zero counts."
+        )
         data <- data[, valid, drop = FALSE]
         metadata <- metadata[valid, , drop = FALSE]
     }
@@ -138,9 +129,7 @@ computeDESeq2 <- function(data, metadata, condition = NULL, batch = NULL,
         )
     }
     if (!is.null(condition)) {
-        col <- setConditionParam(
-            cond = condition, col = col, ref = reference, verbose = verbose
-        )
+        col <- setConditionParam(cond = condition, col = col, ref = reference)
     }
     if (!is.null(batch)) {
         if (!batch %in% colnames(col)) {
@@ -148,18 +137,16 @@ computeDESeq2 <- function(data, metadata, condition = NULL, batch = NULL,
         }
         col[[batch]] <- factor(col[[batch]])
     }
-    design_formula <- getDesignFormula(
-        batch = batch, condition = condition, verbose = verbose
-    )
+    design_formula <- getDesignFormula(batch = batch, condition = condition)
     dds <- DESeq2::DESeqDataSetFromMatrix(
         countData = data, colData = col, design = design_formula
     )
-    if (verbose) message("- Running DESeq2 pipeline...")
+    messagetTEscanR("- Running DESeq2 pipeline...")
     dds <- DESeq2::DESeq(dds)
     return(dds)
 }
 
-setConditionParam <- function(cond, col, ref, verbose) {
+setConditionParam <- function(cond, col, ref) {
     if (!cond %in% colnames(col)) {
         stop(
             "The condition factor '", cond, "' was not found in 'metadata'."
@@ -176,38 +163,36 @@ setConditionParam <- function(cond, col, ref, verbose) {
             )
         }
         col[[cond]] <- stats::relevel(col[[cond]], ref = ref)
-        if (verbose) {
-            message("- Set reference level to: ", ref, " in ", cond, ".")
-        }
+        messagetTEscanR("- Set reference level to: ", ref, " in ", cond, ".")
     }
 
     return(col)
 }
 
-targetedApproach <- function(DESeq2, verbose = TRUE, fc, padj, sig, condition) {
-    if (verbose) {
-        message("- Executing a targeted analysis based on '", condition, "'.")
-    }
+targetedApproach <- function(DESeq2, fc, padj, sig, condition) {
+    messagetTEscanR(
+        "- Executing a targeted analysis based on '", condition, "'."
+    )
     col_data <- SummarizedExperiment::colData(DESeq2)
     levels_factor <- levels(col_data[[condition]])
     combs <- utils::combn(levels_factor, 2, simplify = FALSE)
     results.list <- list()
 
-    if (verbose) {
-        message(
-            "    Levels found in 'target' factor: ",
-            paste(levels_factor, collapse = ", "),
-            "\n    Number of pairwise combinations: ", length(combs)
-        )
-    }
+    messagetTEscanR(
+        "    Levels found in 'target' factor: ",
+        paste(levels_factor, collapse = ", "),
+        "\n    Number of pairwise combinations: ", length(combs)
+    )
+
     for (cmb in combs) {
         level1 <- cmb[1]
         level2 <- cmb[2]
         contrast_name <- paste(level1, "vs", level2, sep = "_")
 
-        if (verbose) message("Processing contrast: ", contrast_name)
+        messagetTEscanR("Processing contrast: ", contrast_name)
         res <- DESeq2::results(
-            DESeq2, contrast = c(condition, level1, level2), alpha = padj
+            DESeq2,
+            contrast = c(condition, level1, level2), alpha = padj
         )
         res_df <- as.data.frame(res)
 
@@ -222,7 +207,7 @@ targetedApproach <- function(DESeq2, verbose = TRUE, fc, padj, sig, condition) {
             )
 
         results.list[[paste0("results_", contrast_name)]] <- target_results
-        if (verbose) message("- Generating volcano plot.")
+        messagetTEscanR("- Generating volcano plot.")
         volcano_plot <- generateVolcanoPlot(
             data = target_results, fc_threshold = fc,
             padj_threshold = padj, label_significant = sig
@@ -233,10 +218,12 @@ targetedApproach <- function(DESeq2, verbose = TRUE, fc, padj, sig, condition) {
     return(results.list)
 }
 
-makeScatterPlot <- function(df, x_col, y_col, color_factor, shape_factor = NULL,
-    label_factor = NULL, median_size = 6, highlight_median = FALSE,
-    color_palette = NULL, show_legend = "none", point_alpha = 0.5, title = NULL,
-    x_axis = NULL, y_axis = NULL) {
+makeScatterPlot <- function(
+    df, x_col, y_col, color_factor, shape_factor = NULL, label_factor = NULL,
+    median_size = 6, highlight_median = FALSE, color_palette = NULL,
+    show_legend = "none", point_alpha = 0.5, title = NULL, x_axis = NULL,
+    y_axis = NULL
+) {
     p <- ggplot2::ggplot(df, ggplot2::aes(
         x = .data[[x_col]], y = .data[[y_col]]
     ))
@@ -263,22 +250,16 @@ makeScatterPlot <- function(df, x_col, y_col, color_factor, shape_factor = NULL,
     }
     if (!is.null(color_palette)) {
         p <- p + ggplot2::scale_color_manual(values = color_palette)
-    } else p <- p + ggplot2::scale_color_viridis_d(option = "viridis")
+    } else {
+        p <- p + ggplot2::scale_color_viridis_d(option = "viridis")
+    }
     p <- p + ggplot2::guides(
         color = ggplot2::guide_legend(), shape = ggplot2::guide_legend()
     ) + ggplot2::theme_bw()
     p <- p + ggplot2::labs(
         title = title, color = color_factor, shape = shape_factor,
-        x = if (!is.null(x_axis)) {
-            sprintf("%s (%.1f%%)", x_col, x_axis)
-        } else {
-            x_col
-        },
-        y = if (!is.null(y_axis)) {
-            sprintf("%s (%.1f%%)", y_col, y_axis)
-        } else {
-            y_col
-        }
+        x = if (!is.null(x_axis)) sprintf("%s (%.1f%%)", x_col, x_axis) else x_col,
+        y = if (!is.null(y_axis)) sprintf("%s (%.1f%%)", y_col, y_axis) else y_col
     )
     return(p + ggplot2::theme(legend.position = show_legend))
 }
@@ -313,9 +294,10 @@ highlightMedian <- function(df, color, x_col, y_col, p, median) {
     return(p)
 }
 
-runDimReduct <- function(vst, metadata, condition = NULL, show_legend, numPC,
-    color = condition, shape = NULL, label = NULL, dim_reduct, median,
-    palette = NULL, scale = TRUE, verbose) {
+runDimReduct <- function(
+    vst, metadata, condition = NULL, show_legend, numPC, color = condition,
+    shape = NULL, label = NULL, dim_reduct, median, palette = NULL, scale = TRUE
+) {
     plots <- list()
     M <- t(vst) # Transpose vst to samples x features
     var <- NULL
@@ -324,7 +306,7 @@ runDimReduct <- function(vst, metadata, condition = NULL, show_legend, numPC,
         nlow <- length(low_var)
         if (nlow > 0) { # Remove zero variance columns
             M <- M[, -low_var, drop = FALSE]
-            if (verbose) message("- Removed ", nlow, " low-variance features.")
+            messagetTEscanR("- Removed ", nlow, " low-variance features.")
         }
         pca <- stats::prcomp(M, scale. = scale, center = TRUE)
         coords <- pca$x[, seq_len(min(numPC, ncol(pca$x))), drop = FALSE]
@@ -345,7 +327,7 @@ runDimReduct <- function(vst, metadata, condition = NULL, show_legend, numPC,
         colnames(coords) <- c("Dim1", "Dim2")
     } else if (dim_reduct == "tSNE") {
         perp <- min(30, max(1, floor((nrow(M) - 1) / 3))) # Dynamic perplexity
-        if (verbose) message("- Running t-SNE with perplexity = ", perp)
+        messagetTEscanR("- Running t-SNE with perplexity = ", perp)
         coords <- Rtsne::Rtsne(M, perplexity = perp, check_duplicates = FALSE)$Y
         colnames(coords) <- c("Dim1", "Dim2")
     }
@@ -363,8 +345,9 @@ runDimReduct <- function(vst, metadata, condition = NULL, show_legend, numPC,
     return(plots)
 }
 
-generateReductPlot <- function(plots, dim_reduct, coords, numPC,
-    common_args, var) {
+generateReductPlot <- function(
+    plots, dim_reduct, coords, numPC, common_args, var
+) {
     if (dim_reduct == "PCA") {
         pc_names <- colnames(coords)[seq_len(numPC)]
         pc_pairs <- utils::combn(pc_names, 2, simplify = FALSE)
@@ -393,8 +376,9 @@ generateReductPlot <- function(plots, dim_reduct, coords, numPC,
     return(plots)
 }
 
-generateVolcanoPlot <- function(data, fc_threshold, padj_threshold,
-    label_significant) {
+generateVolcanoPlot <- function(
+    data, fc_threshold, padj_threshold, label_significant
+) {
     ## Extract the statistical significant data
     sig_data <- data %>% dplyr::filter(
         abs(.data$log2_FC) > fc_threshold,
@@ -442,8 +426,9 @@ generateVolcanoPlot <- function(data, fc_threshold, padj_threshold,
     return(volcano_plot)
 }
 
-heatmapFontSize <- function(data, base_size = 10, shrink_factor = 1.5,
-    min_size = 2) {
+heatmapFontSize <- function(
+    data, base_size = 10, shrink_factor = 1.5, min_size = 2
+) {
     fontsize_row <- max(min_size, base_size - shrink_factor * log10(nrow(data)))
     fontsize_col <- max(min_size, base_size - shrink_factor * log10(ncol(data)))
 

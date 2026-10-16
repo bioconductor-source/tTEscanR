@@ -9,8 +9,7 @@ getPermutationDist(
   n_features = 100,
   target_data = NULL,
   codon_freq = NULL,
-  species = NULL,
-  verbose = TRUE
+  species = NULL
 )
 }
 \arguments{
@@ -30,9 +29,6 @@ If necessary, it can be computed using \code{\link{getCodonFreq}}.}
 reference genome version (used if \code{codon_freq} is not provided or
 \code{translate} is \code{TRUE}). Supported values include \code{"hg38"}
 (human) and \code{"mm39"} (mouse).}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
 }
 \value{
 A table with the codons and their frequencies after computing all

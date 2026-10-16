@@ -11,8 +11,7 @@ tRNASetCutoff(
   generate_plot = TRUE,
   slope_threshold = 0.001,
   rho_threshold = 0.95,
-  compute_aa = FALSE,
-  verbose = TRUE
+  compute_aa = FALSE
 )
 }
 \arguments{
@@ -36,9 +35,6 @@ correlation strength. Defaults to 0.95.}
 
 \item{compute_aa}{Logic; if \code{TRUE}, computes the amino acid supply,
 otherwise only considers the anticodon usage. Defaults to \code{FALSE}.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
 }
 \value{
 Table with the optimal cutoff at the anticodon isoacceptor and

@@ -4,12 +4,7 @@
 \alias{computeCorrelationBackground}
 \title{Compute the Correlation Between Mean Usage and Exonic Background}
 \usage{
-computeCorrelationBackground(
-  mean,
-  background,
-  corr_method = "spearman",
-  verbose = TRUE
-)
+computeCorrelationBackground(mean, background, corr_method = "spearman")
 }
 \arguments{
 \item{mean}{A \code{matrix} containing the mean usage across conditions. Can
@@ -21,9 +16,6 @@ exonic regions. Can be computed using
 
 \item{corr_method}{A correlation method accepted by \code{\link{cor}}.
 Defaults to \code{"spearman"}.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
 }
 \value{
 Integer; correlation information between \code{mean} and

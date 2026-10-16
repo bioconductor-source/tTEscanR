@@ -11,8 +11,7 @@ computeCodonUsage(
   additional_metrics = TRUE,
   reduce = 100,
   corr_method = "spearman",
-  overwrite = FALSE,
-  verbose = TRUE
+  overwrite = FALSE
 )
 }
 \arguments{
@@ -26,7 +25,8 @@ If necessary, it can be computed using \code{\link{getCodonFreq}}.}
 (mouse) to load the default settings. Required if \code{codon_freq} is
 not provided.}
 
-\item{additional_metrics}{Logical; if \code{TRUE}, computes: (i) codon exonic
+\item{additional_metrics}{Logical; if \code{TRUE}, computes: (i) codon
+exonic
 background, (ii) mean codon usage, and (iii) correlation between the
 previous metrics. Defaults to \code{TRUE}.}
 
@@ -39,9 +39,6 @@ Required if \code{additional_metrics} is \code{TRUE}. Defaults to
 
 \item{overwrite}{Logical; if \code{TRUE}, overwrites any existing assay and
 metadata in the \code{object}. Defaults to \code{FALSE}.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
 }
 \value{
 An updated \code{\link[MultiAssayExperiment]{MultiAssayExperiment}}

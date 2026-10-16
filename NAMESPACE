@@ -8,6 +8,7 @@ export(computeDEResults)
 export(computeExonicBackground)
 export(computeMeanUsage)
 export(computeTheoreticalTE)
+export(controlVerbose)
 export(createObject)
 export(extractCodons)
 export(featuresToAA)
@@ -33,5 +34,7 @@ export(tRNASetGenes)
 export(transformFormat)
 export(updateObject)
 importFrom(magrittr,"%>%")
-importFrom(rlang,":=")
-importFrom(rlang,.data)
+importFrom(rlang,
+  ":=",
+  .data
+)

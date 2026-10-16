@@ -120,9 +120,9 @@ filtered_tRNA_data <- tRNAFilterCuts(
 ### 2.2. Defining the tTEscanR object
 
 ::: {.note}
-The **tTEscanR object** is a centralized data structure (`MultiAssayExperiment`) 
-that stores input matrices, metadata, and results, continuously updated to 
-ensure consistency across the pipeline.
+The **tTEscanR object** is a centralized data structure 
+(`MultiAssayExperiment`) that stores input matrices, metadata, and results, 
+continuously updated to ensure consistency across the pipeline.
 In order to ensure robustness throughout the pipeline **specific ids** have 
 been assigned and should be respected by the user (see the documentation for 
 more details).
@@ -155,7 +155,7 @@ matching_celltypes <- intersect(
 )
 
 tTEobject <- updateObject(
-    object = tTEobject, 
+    object = tTEobject,
     params = list("matching_celltypes" = matching_celltypes)
 )
 ```
@@ -303,12 +303,12 @@ The **`computeAAUsage()`** function computes **amino acid demand** and
 **supply** by integrating codon and anticodon usage data, respectively. Users 
 can choose to calculate demand and supply either separately or together.
 
-```{r ammino_acid_demand, message = FALSE, warning = FALSE, eval = FALSE}
+```{r ammino_acid_demand, message = FALSE, warning = FALSE}
 # Computing AA demand
 tTEobject <- computeAAUsage(object = tTEobject, level = "demand")
 ```
 
-```{r ammino_acid_supply, message = FALSE, warning = FALSE, eval = FALSE}
+```{r ammino_acid_supply, message = FALSE, warning = FALSE}
 # Computing AA supply
 tTEobject <- computeAAUsage(object = tTEobject, level = "supply")
 ```
@@ -331,12 +331,12 @@ To ensure accurate correlation between these data sources, it is crucial that
 the mRNA and tRNA datasets share matching conditions (i.e. identical column 
 names representing the same samples or groups).
 
-```{r tTE_score_codon, message = FALSE, warning = FALSE,eval = FALSE}
+```{r tTE_score_codon, message = FALSE, warning = FALSE}
 # Computing tTE at the codon-anticodon level
 tTEobject <- computeTheoreticalTE(object = tTEobject, level = "codon")
 ```
 
-```{r tTE_score_aa, message = FALSE, warning = FALSE, eval = FALSE}
+```{r tTE_score_aa, message = FALSE, warning = FALSE}
 # Computing tTE at the AA demand-supply level
 tTEobject <- computeTheoreticalTE(object = tTEobject, level = "aa")
 ```
@@ -378,10 +378,12 @@ to refine the analysis.
 ```{r targeted_metadata_neurons}
 conditions_metadata$group <- "other"
 conditions_metadata$group[grep(
-    "neuron", conditions_metadata$conditions, fixed = TRUE
+    "neuron", conditions_metadata$conditions,
+    fixed = TRUE
 )] <- "neurons"
 conditions_metadata$group[grep(
-    "ENS neuron", conditions_metadata$conditions, fixed = TRUE
+    "ENS neuron", conditions_metadata$conditions,
+    fixed = TRUE
 )] <- "other"
 ```
 
@@ -419,9 +421,9 @@ PCA plots (based on the selected number of principal components), and (iii) the
 size corrected input matrix. A separate list of outputs is returned for each 
 matrix included in the input list.
 
-```{r run_dea, message = FALSE, warning = FALSE, eval = FALSE}
+```{r run_dea, message = FALSE, warning = FALSE}
 all_DESeq2_results <- runDEAnalysis(
-    list_data = AA_results, metadata = default_tTEscanR_metadata, 
+    list_data = AA_results, metadata = default_tTEscanR_metadata,
     heatmap = TRUE, dim_reduct = "PCA", numPC = 2, batch = "tissue",
     color_factor = "tissue", show_legend = "right", label_factor = "cell.type"
 )

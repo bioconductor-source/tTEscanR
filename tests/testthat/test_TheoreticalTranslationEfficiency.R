@@ -3,9 +3,11 @@ data("default_tTEscanR_tRNA_data", package = "tTEscanR")
 data("default_tTEscanR_metadata", package = "tTEscanR")
 
 test_that("computeTheoreticalTE executes correctly across different modes", {
-    tTEscanR_obj <- suppressWarnings(createObject(counts = list(mRNA = default_tTEscanR_mRNA_data, tRNA = default_tTEscanR_tRNA_data),
-                                                  meta_data = default_tTEscanR_metadata, sample_id = "conditions",
-                                                  params = list(CorrectionFactor = "tissue")))
+    tTEscanR_obj <- suppressWarnings(createObject(
+        counts = list(mRNA = default_tTEscanR_mRNA_data, tRNA = default_tTEscanR_tRNA_data),
+        meta_data = default_tTEscanR_metadata, sample_id = "conditions",
+        params = list(CorrectionFactor = "tissue")
+    ))
 
     ## CASE 1: Missing all usage assays
     expect_error(computeTheoreticalTE(object = tTEscanR_obj, level = "both"), "not found")

@@ -7,8 +7,8 @@ NULL
 #' This function calculates the \strong{codon/anticodon usage background} based
 #' solely on exonic sequence composition, independent of expression levels.
 #' It provides a reference distribution of codon/anticodon frequencies across
-#' conditions, used to normalize/compare against observed usage patterns derived
-#' from expression data.
+#' conditions, used to normalize/compare against observed usage patterns
+#' derived from expression data.
 #'
 #' @param data A codon usage matrix with codons as rows and conditions or
 #'     samples as columns.
@@ -57,8 +57,6 @@ computeExonicBackground <- function(data) {
 #'     \code{\link{computeExonicBackground}}.
 #' @param corr_method A correlation method accepted by \code{\link{cor}}.
 #'     Defaults to \code{"spearman"}.
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
-#'     Defaults to \code{TRUE}.
 #'
 #' @return Integer; correlation information between \code{mean} and
 #'     \code{background}.
@@ -89,8 +87,9 @@ computeExonicBackground <- function(data) {
 #'     mean = mean_codon_usage,
 #'     background = exonic_background
 #' )
-computeCorrelationBackground <- function(mean, background,
-    corr_method = "spearman", verbose = TRUE) {
+computeCorrelationBackground <- function(
+    mean, background, corr_method = "spearman"
+) {
     ##  Convert the 'mean' input from a tibble to a named vector
     mean_vector <- stats::setNames(mean[[2]], mean[[1]])
 
@@ -100,12 +99,11 @@ computeCorrelationBackground <- function(mean, background,
     ## If needed filter the vectors accordingly
     if (length(common_features) != length(mean_vector) ||
         length(common_features) != length(background)) {
-        if (verbose) {
-            message(
-                "- The correlation will be computed over shared features.\n",
-                "- Filtering steps applied to 'mean' and 'background'."
-            )
-        }
+        messagetTEscanR(
+            "- The correlation will be computed over shared features.\n",
+            "- Filtering steps applied to 'mean' and 'background'."
+        )
+
         mean_vector <- mean_vector[common_features]
         background <- background[common_features]
     }
@@ -140,8 +138,6 @@ computeCorrelationBackground <- function(mean, background,
 #' @param batch Optional; a factor based on \code{metadata} columns to define
 #'     the variable to correct for. Required if \code{mode} is \code{"raw"}
 #'     and \code{data} is not a \code{tTEscanR_Object}.
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
-#'     Defaults to \code{TRUE}.
 #'
 #' @return An updated \code{tTEscanR_Object} if \code{data} is a
 #'     \code{tTEscanR_Object}. A \code{data.frame} containing a new layer of
@@ -166,27 +162,29 @@ computeCorrelationBackground <- function(mean, background,
 #'     data = tTEscanR_obj,
 #'     assay = "AnticodonUsage"
 #' )
-computeMeanUsage <- function(data, assay = NULL, metadata = NULL, batch = NULL,
-    mode = c("raw", "size-corrected", "long_format"), verbose = TRUE) {
+computeMeanUsage <- function(
+    data, assay = NULL, metadata = NULL, batch = NULL,
+    mode = c("raw", "size-corrected", "long_format")
+) {
     mode <- match.arg(mode)
     is_object <- inherits(data, "MultiAssayExperiment")
     extract_data <- generalChecksMeanUsage( # Performs step A
         data = data, assay = assay, metadata = metadata, batch = batch,
-        is_object = is_object, verbose = verbose
+        is_object = is_object
     )
     mat <- extract_data$raw_mat
     var_name <- extract_data$var_name
 
-    if (verbose) message("B . Calculating the mean usage across conditions.")
+    messagetTEscanR("B . Calculating the mean usage across conditions.")
     if (mode == "raw") { # Data has not been size-corrected not norm.
         mat <- modeRaw(
             metadata = extract_data$metadata,
-            raw_mat = mat, batch = extract_data$batch, verbose = verbose
+            raw_mat = mat, batch = extract_data$batch
         )
         mode <- "size-corrected"
     }
     if (mode == "size-corrected") { # Data has not been norm.
-        if (verbose) message("- Normalizing the usage matrix.")
+        messagetTEscanR("- Normalizing the usage matrix.")
         norm_mat <- t(t(mat) / colSums(mat)) # Normalization
         means <- rowMeans(norm_mat, na.rm = TRUE) # Mean calculation
         usage_results <- tibble::tibble(
@@ -200,15 +198,14 @@ computeMeanUsage <- function(data, assay = NULL, metadata = NULL, batch = NULL,
                 .data[["usage"]],
                 na.rm = TRUE
             ))
-        if (verbose) message("- The data is in a proper long format.")
+        messagetTEscanR("- The data is in a proper long format.")
     }
     checkDataFrame(usage_results, required_names = FALSE)
-    if (verbose) message("B . COMPLETED")
+    messagetTEscanR("B . COMPLETED")
     if (is_object) { # Update the input tTEscanR object
         usage_name <- paste(assay, "MeanUsage", sep = "_")
         data <- updateObject(
             object = data, params = list(usage_name = usage_results),
-            verbose = FALSE
         )
         return(data)
     } else {
@@ -216,16 +213,15 @@ computeMeanUsage <- function(data, assay = NULL, metadata = NULL, batch = NULL,
     }
 }
 
-generalChecksMeanUsage <- function(data, assay, metadata, batch, is_object,
-    verbose) {
+generalChecksMeanUsage <- function(data, assay, metadata, batch, is_object) {
     assay_map <- list( # Links data to retrieve
         CodonUsage = "codon", AnticodonUsage = "anticodon",
         AADemand = "AA", AASupply = "AA"
     )
-    if (verbose) message("A . Evaluating the input.")
+    messagetTEscanR("A . Evaluating the input.")
     if (is_object) { # Dealing with a tTEscanR object
 
-        if (verbose) message("- The input is a MultiAssayExperiment object.")
+        messagetTEscanR("- The input is a MultiAssayExperiment object.")
         if (!assay %in% names(assay_map)) {
             stop(
                 "Invalid 'assay'.\n", "Please specify a valid 'assay' input ",
@@ -248,33 +244,33 @@ generalChecksMeanUsage <- function(data, assay, metadata, batch, is_object,
         var_name <- "feature"
     }
 
-    if (verbose) message("A . COMPLETED")
+    messagetTEscanR("A . COMPLETED")
     return(list(
         raw_mat = raw_mat, metadata = metadata, batch = batch,
         var_name = var_name
     ))
 }
 
-modeRaw <- function(metadata, raw_mat, batch, verbose) {
-    if (verbose) {
-        message("- Size-correcting the matrix to account for sequencing depth.")
-    }
+modeRaw <- function(metadata, raw_mat, batch) {
+    messagetTEscanR(
+        "- Size-correcting the matrix to account for sequencing depth."
+    )
 
     # Filter the data and the metadata based on their matching entries
     filtered <- filterByMetadata(data = raw_mat, metadata = metadata)
 
     raw_mat <- computeSizeCorrection(
-        data = filtered[[1]], verbose = FALSE,
-        metadata = filtered[[2]], batch = batch
+        data = filtered[[1]], metadata = filtered[[2]], batch = batch
     )
 
     return(raw_mat)
 }
 
-computeMetricsCodonUsage <- function(codon_usage, codon_freq, metadata,
-    batch = NULL, corr_method, verbose) {
+computeMetricsCodonUsage <- function(
+    codon_usage, codon_freq, metadata, batch = NULL, corr_method
+) {
     ## CODON EXONIC BACKGROUND
-    if (verbose) message("- Computing the codon exonic background.")
+    messagetTEscanR("- Computing the codon exonic background.")
     codon_exonic_back <- computeExonicBackground(data = codon_freq)
 
     if (is.null(codon_exonic_back)) {
@@ -285,10 +281,9 @@ computeMetricsCodonUsage <- function(codon_usage, codon_freq, metadata,
     }
 
     ## MEAN CODON USAGE
-    if (verbose) message("- Computing the mean codon usage.")
+    messagetTEscanR("- Computing the mean codon usage.")
     mean_codon_usage <- computeMeanUsage(
-        data = codon_usage, metadata = metadata,
-        batch = batch, verbose = FALSE
+        data = codon_usage, metadata = metadata, batch = batch
     )
     if (is.null(mean_codon_usage)) {
         stop(
@@ -297,15 +292,14 @@ computeMetricsCodonUsage <- function(codon_usage, codon_freq, metadata,
         )
     }
     ## CORRELATION BACKGROUND-MEAN
-    if (verbose) {
-        message(
-            "- Computing the correlation between the mean codon ",
-            "usage and the codon exonic background."
-        )
-    }
+    messagetTEscanR(
+        "- Computing the correlation between the mean codon ",
+        "usage and the codon exonic background."
+    )
+
     corr_back_mean <- computeCorrelationBackground(
         mean = mean_codon_usage, background = codon_exonic_back,
-        corr_method = corr_method, verbose = verbose
+        corr_method = corr_method
     )
     if (is.null(corr_back_mean)) {
         stop(
@@ -320,29 +314,22 @@ computeMetricsCodonUsage <- function(codon_usage, codon_freq, metadata,
     ))
 }
 
-consistencyWithCodonFreq <- function(data, codon_freq, species,
-    verbose = FALSE) {
-    if (verbose) {
-        message(
-            "\n------------------------------\n",
-            "A . Assessing the 'codon_freq' matrix."
-        )
-    }
+consistencyWithCodonFreq <- function(data, codon_freq, species) {
+    messagetTEscanR(
+        "\n------------------------------\n",
+        "A . Assessing the 'codon_freq' matrix."
+    )
 
     ## Checks the user-defined codon_freq or loads a default table if possible
     codon_freq <- checkCodonFreqTable(data = codon_freq, species = species)
-    if (verbose) {
-        message(
-            "A . COMPLETED\n",
-            "B . Evaluating the consistency across gene annotations."
-        )
-    }
+    messagetTEscanR(
+        "A . COMPLETED\nB . Evaluating the consistency across gene annotations."
+    )
 
     gene_annot <- checkGeneAnnotation(
-        vector1 = colnames(codon_freq),
-        vector2 = rownames(data), verbose = verbose
+        vector1 = colnames(codon_freq), vector2 = rownames(data)
     )
-    if (verbose) message("B . COMPLETED\n", "------------------------------\n")
+    messagetTEscanR("B . COMPLETED\n", "------------------------------\n")
 
     ## Return the codon (rows) frequency per gene (columns) table
     return(codon_freq)
@@ -353,10 +340,10 @@ checkNamestRNA <- function(gene_names) {
 
     ## Check the actual content of the tRNA gene label
     ## Accepts both tRNA gene or isoacceptor names
-    pattern <- "^tRNA-[A-Za-z]{3,4}-[ATGC]{3}(-[0-9]+-[0-9]+)?$"
+    pattern <- "^tRNA-[A-Za-z]{3,4}-[ATGCUatgcu]{3}(-[0-9]+){1,2}$"
     invalid_rows <- grep(pattern, gene_names, invert = TRUE)
 
-    ## Report if there is any rowname that does not follow the requirements
+    ## Report if there is any row name that does not follow the requirements
     if (length(invalid_rows) > 0) {
         stop(
             "Inconsistent tRNA gene format.\n",

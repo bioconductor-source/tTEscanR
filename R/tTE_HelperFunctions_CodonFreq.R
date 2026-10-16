@@ -1,11 +1,10 @@
-extractGenes <- function(ensembl, filter, retain_mitochondrial,
-    retain_geneversion, verbose = TRUE) {
-    if (verbose) {
-        message(
-            "- Retrieving protein coding genes & ",
-            "filtering out mitochondrial genes (if applicable)."
-        )
-    }
+extractGenes <- function(
+    ensembl, filter, retain_mitochondrial, retain_geneversion
+) {
+    messagetTEscanR(
+        "- Retrieving protein coding genes & ",
+        "filtering out mitochondrial genes (if applicable)."
+    )
     if (isTRUE(retain_geneversion)) {
         ids <- c("ensembl_gene_id_version", "ensembl_transcript_id_version")
     } else {
@@ -18,20 +17,18 @@ extractGenes <- function(ensembl, filter, retain_mitochondrial,
         ))
     } else { # Retain all protein coding genes
         filters_set <- "biotype"
-        values_set <- "protein_coding"
+        values_set <- "protein_coding" # cds
     }
     coding <- biomaRt::getBM(attributes = c(
         ids, "chromosome_name", "external_gene_name",
         "transcript_start", "transcript_end", "transcript_is_canonical"
     ), filters = filters_set, values = values_set, mart = ensembl)
     name <- if (filter == "length") "largest" else "canonical"
-    if (verbose) {
-        message(
-            "- Selecting (if many) the ", name, " transcript for each gene."
-        )
-    }
+    messagetTEscanR(
+        "- Selecting (if many) the ", name, " transcript for each gene."
+    )
     if (filter == "length") { # If many transcripts uses 'filter' to select
-        if (verbose) message("- Computing the length of each transcript.")
+        messagetTEscanR("- Computing the length of each transcript.")
         coding$transcript_length <- as.numeric(
             abs((coding$transcript_start + 1) - coding$transcript_end)
         )
@@ -64,13 +61,14 @@ extractSequences <- function(transcripts, ensembl, retain_geneversion) {
     return(transcript_sequences)
 }
 
-callingEnsembl <- function(dataset_name, transcripts, filter,
-    retain_mitochondrial, retain_geneversion, verbose) {
-    trans <- NULL
-    if (verbose) message("2 . Retrieving the Ensembl dataset.") # "ensembl"
+callingEnsembl <- function(
+    dataset_name, transcripts, filter, retain_mitochondrial,
+    retain_geneversion, trans = NULL
+) {
+    messagetTEscanR("2 . Retrieving the Ensembl dataset.")
     ensembl <- biomaRt::useEnsembl(biomart = "genes", dataset = dataset_name)
     if (is.null(transcripts)) {
-        if (verbose) message("- Retrieving the protein-coding transcripts.")
+        messagetTEscanR("- Retrieving the protein-coding transcripts.")
         transcripts <- extractGenes( # Get table with features of transcripts
             ensembl = ensembl, retain_geneversion = retain_geneversion,
             retain_mitochondrial = retain_mitochondrial, filter = filter
@@ -84,16 +82,18 @@ callingEnsembl <- function(dataset_name, transcripts, filter,
         }
         trans <- data.frame( # Define table with the different ids
             transcripts[[trans_id_col]], transcripts[[gene_id_col]],
-            transcripts$external_gene_name, stringsAsFactors = FALSE
+            transcripts$external_gene_name,
+            stringsAsFactors = FALSE
         )
         colnames(trans) <- c(
             "ensembl_transcript_id", "ensembl_gene_id", "external_gene_name"
         )
         transcripts <- transcripts[[trans_id_col]] # Retrieve ids
     }
-    if (verbose) message("2 . COMPLETED\n3 . Extracting the genomic sequences.")
+    messagetTEscanR("2 . COMPLETED\n3 . Extracting the genomic sequences.")
     seq <- extractSequences( # Based on id, retrieve sequence
-        transcripts = transcripts, ensembl = ensembl, retain_geneversion = retain_geneversion
+        transcripts = transcripts, ensembl = ensembl,
+        retain_geneversion = retain_geneversion
     )
     if (nrow(seq) == 0) {
         stop("No transcripts found.\nCheck 'transcripts' if applicable.")
@@ -101,17 +101,13 @@ callingEnsembl <- function(dataset_name, transcripts, filter,
     unavailable <- which(seq$coding == "Sequence unavailable")
     len <- length(unavailable)
     if (len != 0) {
-        if (verbose) message("- Removed ", len, " transcripts with unavailable sequence.")
+        messagetTEscanR("- Removed ", len, " transcripts with unavailable sequence.")
         if (len == length(seq)) {
-            stop(
-                "No transcripts with available sequence. ",
-                "Check 'transcripts' if applicable."
-            )
+            stop("No transcripts with available sequence. Check 'transcripts' if applicable.")
         }
         seq <- seq[-unavailable, ]
     }
-    if (verbose) message("- Number protein coding transcripts: ", nrow(seq))
-    if (verbose) message("3 . COMPLETED")
+    messagetTEscanR("- Number protein coding transcripts: ", nrow(seq), "\n3 . COMPLETED")
     return(list(translator_table = trans, transcript_sequences = seq))
 }
 
@@ -144,31 +140,34 @@ checkFASTAFormat <- function(file) {
     return(invisible(TRUE))
 }
 
-fromFASTAtoTable <- function(data, transcripts, retain_mitochondrial, verbose) {
-    if (verbose) {
-        message("2. Extracting the genomic sequence of each transcript.")
-        message("- Retrieving the protein-coding transcripts.")
-    }
+fromFASTAtoTable <- function(data, transcripts, retain_mitochondrial) {
+    messagetTEscanR(
+        "2. Extracting the genomic sequence of each transcript.",
+        "- Retrieving the protein-coding transcripts."
+    )
     prot_data <- data[grep(
-            "transcript_biotype:protein_coding", names(data), fixed = TRUE
-        )]
+        "transcript_biotype:protein_coding", names(data), fixed = TRUE
+    )]
     tran_seq <- data.frame( # Generate table: ids & nucleotide sequences
         coding = unname(as.character(prot_data)),
         ensembl_transcript_id = names(prot_data), stringsAsFactors = FALSE
     )
     if (nrow(tran_seq) == 0) stop("There are no protein-coding transcripts.")
     if (isFALSE(retain_mitochondrial)) { # Filter out mitochondrial genes
-        if (verbose) message("- Mitochondrial genes will be removed.")
+        messagetTEscanR("- Mitochondrial genes will be removed.")
         mito_index <- grepl(
             "chromosome:[^:]+:MT|gene_symbol:MT-|mitochondrial",
-            tran_seq$ensembl_transcript_id, ignore.case = TRUE
+            tran_seq$ensembl_transcript_id,
+            ignore.case = TRUE
         )
-        if (all(mito_index)) stop("All protein-coding transcripts are mitochondrial.")
+        if (all(mito_index)) {
+            stop("All protein-coding transcripts are mitochondrial.")
+        }
         tran_seq <- tran_seq[!mito_index, ]
     }
     tran_seq <- extractFromFASTA(transcript_seq = tran_seq)
     if (!is.null(transcripts)) { # Targeted approach based on the transcripts
-        if (verbose) message("- Trimming by the ids included as 'transcripts'.")
+        messagetTEscanR("- Trimming by the ids included as 'transcripts'.")
         targeted_indx <- list(
             gene_id = which(tran_seq$ensembl_gene_id %in% transcripts),
             transcript_id = which(
@@ -187,9 +186,7 @@ fromFASTAtoTable <- function(data, transcripts, retain_mitochondrial, verbose) {
         tran_seq <- tran_seq[selected_rows, ]
     }
     if (nrow(tran_seq) == 0) stop("There are no protein-coding transcripts.")
-    if (verbose) {
-        message("- Number of protein-coding transcripts: ", nrow(tran_seq))
-    }
+    messagetTEscanR("- Number of protein-coding transcripts: ", nrow(tran_seq))
     trans <- defineTranslatorTable(tran_seq)
     return(list(transcript_sequences = tran_seq, translator_table = trans))
 }

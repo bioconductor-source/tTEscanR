@@ -21,3 +21,19 @@ from sequencing data.
 * Deprecated custom `savePlot()` wrapper in favor of direct `ggplot2::ggsave()` call.
 * Removed own color palette stored internally to be used in `getSafeColorScale()`.
 * Substitute `ggradar()` by standard `ggplot2` functions.
+
+# tTEscanR 0.99.2
+
+## New features
+* Removal of the `verbose` parameter included in each function. This functionality
+has been substituted by a global option that can be controlled using 
+`controlVerbose()`
+
+## Bug fixes
+* Implementation of the `isTableLike()` throughout tTEscanR functions.
+* Removed growing vectors in loops.
+* Removed unnecessary `eval = FALSE` flags from the vignettes.
+
+## Refactoring 
+* Deprecated wrapper `getOutputName()` as it was not being using by the current
+functions in tTEscanR.

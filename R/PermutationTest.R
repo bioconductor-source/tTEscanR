@@ -15,8 +15,6 @@
 #'      reference genome version (used if \code{codon_freq} is not provided or
 #'      \code{translate} is \code{TRUE}). Supported values include \code{"hg38"}
 #'      (human) and \code{"mm39"} (mouse).
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
-#'      Defaults to \code{TRUE}.
 #'
 #' @return A table with the codons and their frequencies after computing all
 #'      the permutations.
@@ -30,17 +28,18 @@
 #'     n_permut = 100, target_data = genes,
 #'     species = "hg38"
 #' )
-getPermutationDist <- function(n_permut = 1000, n_features = 100,
-    target_data = NULL, codon_freq = NULL, species = NULL, verbose = TRUE) {
+getPermutationDist <- function(
+    n_permut = 1000, n_features = 100, target_data = NULL, codon_freq = NULL,
+    species = NULL
+) {
     if (n_permut < 2) stop("The parameter 'n_permut' must be at least 2.")
-    message(
+    messagetTEscanR(
         "--- Computing the permutation analysis ---",
         "\n1 . Loading the codon frequency per gene table."
     )
     if (!is.null(target_data)) { # TARGETED APPROACH
         codon_freq <- consistencyWithCodonFreq(
-            data = target_data, codon_freq = codon_freq, species = species,
-            verbose = verbose
+            data = target_data, codon_freq = codon_freq, species = species
         )
         target_names <- rownames(target_data)
         is_target <- colnames(codon_freq) %in% target_names
@@ -53,13 +52,11 @@ getPermutationDist <- function(n_permut = 1000, n_features = 100,
         n_features <- sum(is_target) # Isolate background, remove targets
         codon_freq <- codon_freq[, !is_target, drop = FALSE]
     } else { # CONTROL APPROACH - ONLY TAKES THE codon_freq
-        codon_freq <- checkCodonFreqTable(
-            data = codon_freq, species = species, verbose = verbose
-        )
+        codon_freq <- checkCodonFreqTable(data = codon_freq, species = species)
     }
     codon_freq <- as.matrix(codon_freq)
     n_total_genes <- ncol(codon_freq)
-    message("1 . COMPLETED\n", "2 . Starting permutation test...")
+    messagetTEscanR("1 . COMPLETED\n", "2 . Starting permutation test...")
     perm_results <- replicate(n_permut, {
         index <- sample.int(n_total_genes, n_features) # Sampling of indices
         sub_sums <- rowSums(codon_freq[, index, drop = FALSE]) # Subset & sum
@@ -72,7 +69,7 @@ getPermutationDist <- function(n_permut = 1000, n_features = 100,
     )
     permut <- permut[order(permut$codon, permut$freq), ]
     rownames(permut) <- NULL
-    message(
+    messagetTEscanR(
         "2 . COMPLETED\n",
         "--- The permutation analysis has been successfully executed ---"
     )
@@ -90,8 +87,6 @@ getPermutationDist <- function(n_permut = 1000, n_features = 100,
 #'      \code{\link{computeExonicBackground}}.
 #' @param padj_threshold Numeric; p-value threshold used for highlighting
 #'      significant features in the volcano plot. Defaults to 0.05.
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
-#'      Defaults to \code{TRUE}.
 #'
 #' @return A table with the codon exonic background and their significance
 #'      level before (p-value) and after the correction (p-adjusted value).
@@ -130,12 +125,11 @@ getPermutationDist <- function(n_permut = 1000, n_features = 100,
 #' significance <- obtainSignificance(
 #'     dist = permutation_test, value = codon_background
 #' )
-obtainSignificance <- function(dist, value, padj_threshold = 0.05,
-    verbose = TRUE) {
-    if (verbose) {
-        message("--- Computing the statistical significance ---")
-        message("1 . Checking the input data.")
-    }
+obtainSignificance <- function(dist, value, padj_threshold = 0.05) {
+    messagetTEscanR(
+        "--- Computing the statistical significance ---",
+        "1 . Checking the input data."
+    )
     value <- as.data.frame(value)
     dist <- as.data.frame(dist)
     if (ncol(value) != 3 || ncol(dist) != 2) {
@@ -149,7 +143,7 @@ obtainSignificance <- function(dist, value, padj_threshold = 0.05,
     if (!is.numeric(value$freq) || !is.numeric(dist$freq)) {
         stop("The frequency values in 'value' and 'dist' must be numeric.")
     }
-    if (verbose) message("1 . COMPLETED\n2 . Calculating empirical p-values.")
+    messagetTEscanR("1 . COMPLETED\n2 . Calculating empirical p-values.")
     dist_list <- split(dist$freq, dist$codon) # Median of all codons as ref
     dist_medians <- vapply(dist_list, stats::median, numeric(1))
     results_list <- lapply(seq_len(nrow(value)), function(i) {
@@ -159,7 +153,8 @@ obtainSignificance <- function(dist, value, padj_threshold = 0.05,
         if (is.null(d_freq)) {
             return(data.frame(p_val = NA, tail = NA))
         }
-        if (obs_freq < dist_medians[current_codon]) { # Get tail based on median
+        ## Get tail based on median
+        if (obs_freq < dist_medians[current_codon]) {
             p <- mean(d_freq <= obs_freq)
             t <- "left"
         } else {
@@ -169,13 +164,13 @@ obtainSignificance <- function(dist, value, padj_threshold = 0.05,
         return(data.frame(p_val = p, tail = t))
     })
     res_value <- cbind(value, do.call(rbind, results_list)) # res_df
-    if (verbose) message("2 . COMPLETED\n3 . Performing FDR correction.")
+    messagetTEscanR("2 . COMPLETED\n3 . Performing FDR correction.")
     res_value$p_val_adj <- stats::p.adjust(res_value$p_val, method = "BH")
     res_value$p_val_adj <- round(res_value$p_val_adj, 4)
     res_value$sig_adj <- res_value$p_val_adj < padj_threshold
-    if (verbose) {
-        message("3 . COMPLETED")
-        message("--- The significance has been successfully computed ---")
-    }
+    messagetTEscanR(
+        "3 . COMPLETED\n",
+        "--- The significance has been successfully computed ---"
+    )
     return(res_value)
 }

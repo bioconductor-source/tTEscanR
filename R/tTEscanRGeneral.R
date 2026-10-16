@@ -40,8 +40,6 @@
 #' @param ... Additional arguments passed directly to
 #'     \code{\link{runDEAnalysis}} (e.g., \code{dim_reduct},
 #'     \code{compute_pairwise}, \code{color_factor}).
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
-#'     Defaults to \code{TRUE}.
 #'
 #' @return A \code{\link[MultiAssayExperiment]{MultiAssayExperiment}} with the
 #'     assays and metadata computed through the tTE pipeline.
@@ -62,48 +60,43 @@
 runPipeline <- function(mRNA_data, tRNA_data, meta_data, batch,
     sample_id = NULL, corr_method = "spearman", additional_metrics = TRUE,
     runDESeq = TRUE, compute_significance = TRUE, codon_freq = NULL,
-    species = NULL, genetic_code = "Standard", reduce = 100, verbose = TRUE,
-    ...) {
-    if (verbose) {
-        message(
-            "\n--- Execution of the tTEscanR pipeline ---",
-            "\n The following steps will be executed:\n",
-            "(A) Codon usage\n(B) Anticodon usage\n(C) Amino acid demand and ",
-            "supply\n(D) Theoretical translation efficiency at the codon and ",
-            "amino acid level"
-        )
-    }
-    if (runDESeq) if (verbose) message("(E) Differential expression analysis\n")
+    species = NULL, genetic_code = "Standard", reduce = 100, ...
+) {
+    messagetTEscanR(
+        "\n--- Execution of the tTEscanR pipeline ---",
+        "\n The following steps will be executed:\n",
+        "(A) Codon usage\n(B) Anticodon usage\n(C) Amino acid demand and ",
+        "supply\n(D) Theoretical translation efficiency at the codon and ",
+        "amino acid level"
+    )
+
+    if (runDESeq) messagetTEscanR("(E) Differential expression analysis\n")
 
     tTEscanR_obj <- createObject(
         counts = list(mRNA = mRNA_data, tRNA = tRNA_data),
-        meta_data = meta_data, sample_id = sample_id, verbose = verbose,
+        meta_data = meta_data, sample_id = sample_id,
         params = list("CorrectionFactor" = batch)
     )
     tTEscanR_obj <- computeCodonUsage(
         object = tTEscanR_obj, codon_freq = codon_freq, species = species,
-        additional_metrics = additional_metrics, verbose = verbose
+        additional_metrics = additional_metrics
     )
-    tTEscanR_obj <- computeAnticodonUsage(
-        object = tTEscanR_obj, verbose = verbose
-    )
+    tTEscanR_obj <- computeAnticodonUsage(object = tTEscanR_obj)
     tTEscanR_obj <- computeAAUsage(
-        object = tTEscanR_obj, level = "both",
-        genetic_code = genetic_code, verbose = verbose
+        object = tTEscanR_obj, level = "both", genetic_code = genetic_code
     )
     tTEscanR_obj <- computeTheoreticalTE(
         object = tTEscanR_obj, level = "both", corr_method = corr_method,
-        compute_significance = compute_significance, verbose = verbose
+        compute_significance = compute_significance
     )
     if (isTRUE(runDESeq)) {
-        tTEscanR_obj <- runDEpipeline(
-            object = tTEscanR_obj, verbose = verbose, ...)
+        tTEscanR_obj <- runDEpipeline(object = tTEscanR_obj, ...)
     }
-    if (verbose) message("--- The pipeline has been properly executed ---\n")
+    messagetTEscanR("--- The pipeline has been properly executed ---\n")
     return(tTEscanR_obj)
 }
 
-runDEpipeline <- function(object, verbose, ...) {
+runDEpipeline <- function(object, ...) {
     targets <- c(
         "mRNA", "CodonUsage", "AADemand", "tRNA", "AnticodonUsage", "AASupply"
     )
@@ -115,13 +108,11 @@ runDEpipeline <- function(object, verbose, ...) {
     batch <- S4Vectors::metadata(object)[["CorrectionFactor"]]
 
     DESeq2_results <- runDEAnalysis(
-        list_data = selected_assays_list, metadata = meta, batch = batch,
-        ..., verbose = verbose
+        list_data = selected_assays_list, metadata = meta, batch = batch, ...
     )
 
     object <- updateObject(
-        object = object, params = list("Results_runDESeq" = DESeq2_results),
-        verbose = verbose
+        object = object, params = list("Results_runDESeq" = DESeq2_results)
     )
 
     return(object)

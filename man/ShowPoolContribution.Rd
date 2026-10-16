@@ -10,8 +10,7 @@ showPoolContribution(
   species = NULL,
   N = 10,
   corr_method = "spearman",
-  overwrite = FALSE,
-  verbose = TRUE
+  overwrite = FALSE
 )
 }
 \arguments{
@@ -34,9 +33,6 @@ Defaults to \code{"spearman"}.}
 
 \item{overwrite}{Logical; if \code{TRUE}, overwrites any existing anticodon
 usage assay and metadata in the \code{object}. Defaults to \code{FALSE}.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
 }
 \value{
 An updated \code{\link[MultiAssayExperiment]{MultiAssayExperiment}}

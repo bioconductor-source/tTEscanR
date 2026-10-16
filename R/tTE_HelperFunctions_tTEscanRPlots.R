@@ -6,8 +6,8 @@ checkPaletteNames <- function(color_palette, actual_categories) {
     if (!is.null(color_palette) && !is.null(names(color_palette))) {
         if (!any(names(color_palette) %in% unique(actual_categories))) {
             warning(
-                "Provided 'color_palette' names do not match data categories. ",
-                "Applying colors sequentially instead."
+                "Provided 'color_palette' names do not match data categories.",
+                " Applying colors sequentially instead."
             )
             color_palette <- unname(color_palette)
         }
@@ -15,11 +15,12 @@ checkPaletteNames <- function(color_palette, actual_categories) {
     return(color_palette)
 }
 
-getSafeColorScale <- function(n_colors, color_palette = NULL,
-    aes_type = "fill") {
+getSafeColorScale <- function(
+    n_colors, color_palette = NULL, aes_type = "fill"
+) {
     if (is.list(color_palette)) color_palette <- unlist(color_palette)
 
-    if (aes_type == "fill"){
+    if (aes_type == "fill") {
         scale_manual <- ggplot2::scale_fill_manual
         scale_viridis <- ggplot2::scale_fill_viridis_d
     } else {
@@ -40,45 +41,6 @@ getSafeColorScale <- function(n_colors, color_palette = NULL,
     }
 
     return(scale_viridis(option = "viridis"))
-}
-
-getOutputName <- function(action, out_name, out_directory, save_format,
-    verbose) {
-    if (is.null(out_directory)) {
-        if (verbose) {
-            message(
-                "- Parameter 'out_directory' has not been specified.\n",
-                "The file will be stored in the current working directory."
-            )
-        }
-        out_directory <- getwd()
-    }
-
-    if (is.null(out_name)) {
-        if (verbose) {
-            message(
-                "- Parameter 'out_name' has not been specified.\n",
-                "A standard name will be used."
-            )
-        }
-
-        if (action == "plot") {
-            out_name <- "distribution_plot"
-        } else {
-            out_name <- "tRNA_expression_matrix"
-        }
-    }
-
-    ## Check if the output name already contains the format extension
-    if (!endsWith(tolower(out_name), paste0(".", tolower(save_format)))) {
-        out_name <- paste0(out_name, ".", save_format)
-    }
-
-    output_file <- file.path(out_directory, out_name)
-    if (verbose) {
-        message("- The generated ", action, " will be saved in: ", output_file)
-    }
-    return(output_file) # Returns the output name.
 }
 
 getAnnotData <- function(permut_data, sig_data) {
@@ -154,8 +116,10 @@ checkDataInLongFormat <- function(data) {
     }
 }
 
-generateDistPlot <- function(level, target, data, x_axis, y_axis, color,
-    add_titles, show_legend, ncols, bar, facet, add_stats, free_scale = TRUE) {
+generateDistPlot <- function(
+    level, target, data, x_axis, y_axis, color, add_titles, show_legend, ncols,
+    bar, facet, add_stats, free_scale = TRUE
+) {
     if (level %in% c("jitter", "dot")) {
         p <- ggplot2::ggplot(data = data, mapping = ggplot2::aes(
             x = .data[[x_axis]], y = .data[[y_axis]], color = .data[[target]]
@@ -181,9 +145,7 @@ generateDistPlot <- function(level, target, data, x_axis, y_axis, color,
         scale_option <- if (free_scale) "free_x" else "fixed"
         p <- p + ggplot2::facet_wrap(facets = facet, ncol = ncols, scales = scale_option)
     }
-    if (level == "dot") {
-        p <- p + ggplot2::theme(strip.text = ggplot2::element_blank())
-    }
+    if (level == "dot") p <- p + ggplot2::theme(strip.text = ggplot2::element_blank())
     unique_cat <- unique(data[[target]])
     palette <- checkPaletteNames(color, unique_cat)
     p <- p + getSafeColorScale(
@@ -204,8 +166,9 @@ generateDistPlot <- function(level, target, data, x_axis, y_axis, color,
     }
 }
 
-addSignificanceDist <- function(data, plot, x_axis_col, y_axis_col, target,
-    facet_col) {
+addSignificanceDist <- function(
+    data, plot, x_axis_col, y_axis_col, target, facet_col
+) {
     sig_table <- computeBoxplotSignificance(
         data,
         x_col = x_axis_col, y_col = y_axis_col, target_col = target,
@@ -225,8 +188,10 @@ addSignificanceDist <- function(data, plot, x_axis_col, y_axis_col, target,
     return(list(sig_table = sig_table, plot = plot))
 }
 
-drawBarCountsPlot <- function(data, var_numerical, var_categorical, var_color,
-    color_palette, show_legend, order, x_limits, facet_col) {
+drawBarCountsPlot <- function(
+    data, var_numerical, var_categorical, var_color, color_palette, show_legend,
+    order, x_limits, facet_col
+) {
     ## Set a specific order of the features (if available)
     if (!is.null(order)) {
         data[[var_categorical]] <- factor(
@@ -267,8 +232,9 @@ drawBarCountsPlot <- function(data, var_numerical, var_categorical, var_color,
     return(plot)
 }
 
-drawDonutPlot <- function(data, var_numerical, var_categorical, color_palette,
-    show_legend) {
+drawDonutPlot <- function(
+    data, var_numerical, var_categorical, color_palette, show_legend
+) {
     total <- sum(data[[var_numerical]], na.rm = TRUE) # Compute percentages
     if (total == 0) {
         stop(
@@ -316,8 +282,9 @@ drawDonutPlot <- function(data, var_numerical, var_categorical, color_palette,
     return(plot)
 }
 
-computeRings <- function(data, var_color, var_cat, var_num,
-    norm, n_rings, zoom, cond) {
+computeRings <- function(
+    data, var_color, var_cat, var_num, norm, n_rings, zoom, cond
+) {
     ## Use indexed values
     condition_index <- stats::setNames(seq_along(cond), cond)
     data[[var_cat]] <- condition_index[as.character(data[[var_cat]])]
@@ -366,8 +333,9 @@ computeRings <- function(data, var_color, var_cat, var_num,
     return(list(max_val = max_val, labels_rings = labels_rings))
 }
 
-customizeRadar <- function(radar, color_palette, n_groups, add_titles, title,
-    data, show_legend) {
+customizeRadar <- function(
+    radar, color_palette, n_groups, add_titles, title, data, show_legend
+) {
     if (!is.null(color_palette)) {
         if (length(color_palette) < n_groups) {
             warning("Uncomplete 'color_palette', using internal palette.")
@@ -438,29 +406,28 @@ displayRadar <- function(list_data, max_val) {
             xlim = c(-max_val * 1.25, max_val * 1.25),
             ylim = c(-max_val * 1.25, max_val * 1.25)
         ) +
-
         ggplot2::theme_void()
 
     return(radar_plot)
 }
 
-defineDataRadar <- function(radar_list, n_vars, max_val, feature_names,
-    labels_rings) {
-    radar_data <- dplyr::bind_rows(radar_list) # radar_data
-    radar_data$angle <- pi / 2 - 2 * pi * (radar_data$feature_id - 1) / n_vars
-    radar_data$x <- radar_data$value * cos(radar_data$angle)
-    radar_data$y <- radar_data$value * sin(radar_data$angle)
-    radar_closed <- radar_data %>% dplyr::group_by(.data$group) %>%
-        dplyr::arrange(.data$feature_id, .by_group = TRUE) %>%
-        dplyr::group_modify(~ dplyr::bind_rows(.x,.x[1, , drop = FALSE])) %>%
-        dplyr::ungroup() # radar_closed
+defineDataRadar <- function(
+    radar_list, n_vars, max_val, feature_names, labels_rings
+) {
+    ## Obtain the radar_data and radar_closed
+    format_data <- formatDataRadar(radar_list, n_vars)
+    radar_data <- format_data$radar_data
+    radar_closed <- format_data$radar_closed
+
     angles <- pi / 2 - 2 * pi * (seq_len(n_vars) - 1) / n_vars
     axis_data <- data.frame(
         x = 0, y = 0, xend = max_val * cos(angles), yend = max_val * sin(angles)
     ) # axis_data
     ring_values <- c(0, max_val / 2, max_val)
-    ring_data <- do.call(rbind,
-        lapply(ring_values,
+    ring_data <- do.call(
+        rbind,
+        lapply(
+            ring_values,
             function(r) {
                 theta <- seq(0, 2 * pi, length.out = 361)
                 data.frame(ring = r, x = r * cos(theta), y = r * sin(theta))
@@ -495,9 +462,26 @@ defineDataRadar <- function(radar_list, n_vars, max_val, feature_names,
     )
 }
 
-drawRadarPlot <- function(data, var_color, var_categorical, var_numerical,
-    normalize, zoom, title, add_titles, show_legend, max_val = NULL,
-    labels_rings = NULL, color_palette) {
+formatDataRadar <- function(radar_list, n_vars) {
+    radar_data <- dplyr::bind_rows(radar_list) # radar_data
+
+    radar_data$angle <- pi / 2 - 2 * pi * (radar_data$feature_id - 1) / n_vars
+    radar_data$x <- radar_data$value * cos(radar_data$angle)
+    radar_data$y <- radar_data$value * sin(radar_data$angle)
+
+    radar_closed <- radar_data %>%
+        dplyr::group_by(.data$group) %>%
+        dplyr::arrange(.data$feature_id, .by_group = TRUE) %>%
+        dplyr::group_modify(~ dplyr::bind_rows(.x, .x[1, , drop = FALSE])) %>%
+        dplyr::ungroup() # radar_closed
+
+    return(list(radar_data = radar_data, radar_closed = radar_closed))
+}
+
+drawRadarPlot <- function(
+    data, var_color, var_categorical, var_numerical, normalize, zoom, title,
+    add_titles, show_legend, max_val = NULL, labels_rings = NULL, color_palette
+) {
     if (is.null(var_color) || var_color == var_categorical) {
         data$.__dummy_group__. <- "all"
         var_color <- ".__dummy_group__."
@@ -517,9 +501,7 @@ drawRadarPlot <- function(data, var_color, var_categorical, var_numerical,
     if (n_vars < 3) stop("A radar plot requires at least 3 features.")
     if (isTRUE(normalize)) {
         totals <- rowSums(p[names], na.rm = TRUE)
-        p[names] <- lapply(
-            p[names], function(x) ifelse(totals == 0, 0, x / totals)
-        )
+        p[names] <- lapply(p[names], function(x) ifelse(totals == 0, 0, x / totals))
     }
     if (is.null(max_val)) max_val <- max(unlist(p[names]), na.rm = TRUE)
     if (!is.finite(max_val) || max_val <= 0) {
@@ -546,9 +528,10 @@ drawRadarPlot <- function(data, var_color, var_categorical, var_numerical,
     return(radar)
 }
 
-generateProportionPlot <- function(level, data, var_numerical, var_categorical,
-    var_color, color_palette, zoom, show_legend, order, x_limits, facet_col,
-    normalize, add_titles, n_rings) {
+generateProportionPlot <- function(
+    level, data, var_numerical, var_categorical, var_color, color_palette, zoom,
+    show_legend, order, x_limits, facet_col, normalize, add_titles, n_rings
+) {
     base_args <- list(
         data = data, var_numerical = var_numerical, show_legend = show_legend,
         var_categorical = var_categorical, color_palette = color_palette
@@ -562,29 +545,28 @@ generateProportionPlot <- function(level, data, var_numerical, var_categorical,
         ))
         res$plot <- do.call(drawBarCountsPlot, bar_args)
     }
-    if (level == "radar") {
-        data_radar <- data
+    if (level == "radar") { # data_radar <- data
         cond <- sort(unique(data[[var_categorical]]))
         res$legend <- data.frame(Index = seq_along(cond), Condition = cond)
         rings_info <- computeRings(
-            data = data, var_color = var_color, n_rings = n_rings,
-            zoom = zoom, norm = normalize, var_cat = var_categorical,
-            var_num = var_numerical, cond = cond
+            data = data, var_color = var_color, n_rings = n_rings, cond = cond,
+            zoom = zoom, norm = normalize, var_cat = var_categorical, var_num = var_numerical
         )
         radar_args <- c(
             base_args[names(base_args) != "data"],
             list(
-                var_color = var_color, add_titles = add_titles,
+                var_color = var_color, add_titles = add_titles, zoom = zoom,
                 labels_rings = rings_info$labels_rings, normalize = normalize,
-                zoom = zoom, max_val = rings_info$max_val
+                max_val = rings_info$max_val
             )
         )
         if (is.null(facet_col)) {
-            res$plot <- do.call(drawRadarPlot,
-                c(list(data = data_radar, title = paste("Radar plot by", var_categorical)), radar_args)
+            res$plot <- do.call(
+                drawRadarPlot,
+                c(list(data = data, title = paste("Radar plot by", var_categorical)), radar_args)
             )
         } else {
-            data_split <- split(data_radar, data_radar[[facet_col]])
+            data_split <- split(data, data[[facet_col]])
             plots_list <- lapply(
                 names(data_split),
                 function(name) {
@@ -614,8 +596,9 @@ significanceSymbol <- function(pvalue) {
     return(symbols)
 }
 
-computeTEsignificance <- function(merged, x_col = "class", target, score,
-    group = NULL) {
+computeTEsignificance <- function(
+    merged, x_col = "class", target, score, group = NULL
+) {
     target_levels <- sort(unique(merged[[target]]))
     if (length(target_levels) < 2) { # Need at least 2 levels to compare
         return(NULL)
@@ -664,8 +647,9 @@ computeTEsignificance <- function(merged, x_col = "class", target, score,
     return(sig_table)
 }
 
-computeBoxplotSignificance <- function(merged, x_col, y_col, target_col,
-    group_col = NULL) {
+computeBoxplotSignificance <- function(
+    merged, x_col, y_col, target_col, group_col = NULL
+) {
     if (length(unique(merged[[target_col]])) != 2) {
         return(NULL)
     }

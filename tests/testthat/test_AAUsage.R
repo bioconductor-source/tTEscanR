@@ -8,16 +8,16 @@ test_that("The different modes to compute the amino acid usage", {
         meta_data = default_tTEscanR_metadata, sample_id = "conditions", params = list("CorrectionFactor" = "tissue")
     ))
 
-    tTEobject <- computeCodonUsage(object = tTEobject, codon_freq = NULL, species = "hg38", reduce = 1000, additional_metrics = FALSE, verbose = FALSE)
-    tTEobject <- computeAnticodonUsage(object = tTEobject, verbose = FALSE)
+    tTEobject <- computeCodonUsage(object = tTEobject, codon_freq = NULL, species = "hg38", reduce = 1000, additional_metrics = FALSE)
+    tTEobject <- computeAnticodonUsage(object = tTEobject)
 
     ## CASE 1: base cases
-    expect_no_error(suppressWarnings(computeAAUsage(object = tTEobject, level = "demand", verbose = FALSE)))
-    expect_no_error(suppressWarnings(computeAAUsage(object = tTEobject, level = "supply", verbose = FALSE)))
-    expect_no_error(suppressWarnings(computeAAUsage(object = tTEobject, level = "both", verbose = FALSE)))
+    expect_no_error(suppressWarnings(computeAAUsage(object = tTEobject, level = "demand")))
+    expect_no_error(suppressWarnings(computeAAUsage(object = tTEobject, level = "supply")))
+    expect_no_error(suppressWarnings(computeAAUsage(object = tTEobject, level = "both")))
 
     ## CASE 2: invalid level parameter
-    expect_error(suppressWarnings(computeAAUsage(object = tTEobject, level = "invalid_level", verbose = FALSE)))
+    expect_error(suppressWarnings(computeAAUsage(object = tTEobject, level = "invalid_level")))
 
     ## CASE 3: missing dataset in the input object
     tTEobject <- createObject(
@@ -26,14 +26,14 @@ test_that("The different modes to compute the amino acid usage", {
     )
 
     ## Misisng CodonUsage
-    expect_error(suppressWarnings(computeAAUsage(object = tTEobject, level = "demand", verbose = FALSE)))
-    tTEobject <- computeCodonUsage(object = tTEobject, codon_freq = NULL, species = "hg38", reduce = 1000, additional_metrics = FALSE, verbose = FALSE)
-    expect_no_error(suppressWarnings(computeAAUsage(object = tTEobject, level = "demand", verbose = FALSE)))
+    expect_error(suppressWarnings(computeAAUsage(object = tTEobject, level = "demand")))
+    tTEobject <- computeCodonUsage(object = tTEobject, codon_freq = NULL, species = "hg38", reduce = 1000, additional_metrics = FALSE)
+    expect_no_error(suppressWarnings(computeAAUsage(object = tTEobject, level = "demand")))
 
     ## Missing AnticodonUSage
-    expect_error(suppressWarnings(computeAAUsage(object = tTEobject, level = "supply", verbose = FALSE)))
+    expect_error(suppressWarnings(computeAAUsage(object = tTEobject, level = "supply")))
 
     # CASE 4: invalid input object class
     codon_usage <- SummarizedExperiment::assay(tTEobject, "CodonUsage")
-    expect_error(suppressWarnings(computeAAUsage(object = codon_usage, level = "demand", verbose = FALSE)), "'object' must be a MultiAssayExperiment object.")
+    expect_error(suppressWarnings(computeAAUsage(object = codon_usage, level = "demand")), "'object' must be a MultiAssayExperiment object.")
 })

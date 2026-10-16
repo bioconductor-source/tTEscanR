@@ -1,7 +1,7 @@
 #' Create a tTEscanR object as a MultiAssayExperiment
 #' @description
-#' Initializes a \code{\link[MultiAssayExperiment]{MultiAssayExperiment}} object
-#' to store translation efficiency data layers.
+#' Initializes a \code{\link[MultiAssayExperiment]{MultiAssayExperiment}}
+#' object to store translation efficiency data layers.
 #'
 #' @param counts A matrix, data.frame or list of count matrices.
 #' @param assay Optional; a character string or vector specifying the assay
@@ -11,8 +11,6 @@
 #' @param sample_id Optional; a character string naming the column in
 #'      \code{meta.data} to use as sample row names.
 #' @param params Optional; a list of global run parameters.
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
-#'     Defaults to \code{TRUE}.
 #'
 #' @return A \code{\link[MultiAssayExperiment]{MultiAssayExperiment}} object.
 #' @export
@@ -30,20 +28,20 @@
 #'     meta_data = default_tTEscanR_metadata,
 #'     sample_id = "conditions"
 #' )
-#'
-createObject <- function(counts, assay = "mRNA", meta_data = NULL,
-    sample_id = NULL, params = list(), verbose = TRUE) {
-    if (verbose) message("--- Creation of a tTEscanR Object ---")
+createObject <- function(
+    counts, assay = "mRNA", meta_data = NULL, sample_id = NULL, params = list()
+) {
+    messagetTEscanR("--- Creation of a tTEscanR Object ---")
     counts_list <- checkCountsInput(counts = counts, assay = assay)
 
-    if (verbose) message("- Converting counts to SummarizedExperiment objects.")
+    messagetTEscanR("- Converting counts to SummarizedExperiment objects.")
     se_list <- lapply(counts_list, function(mat) {
         SummarizedExperiment::SummarizedExperiment(
             assays = list(counts = as.matrix(mat))
         )
     })
 
-    if (verbose) message("- Adding sample metadata to colData")
+    messagetTEscanR("- Adding sample metadata to colData")
     if (!is.null(meta_data)) {
         col_data <- addColData(meta_data = meta_data, sample_id = sample_id)
     } else {
@@ -62,9 +60,7 @@ createObject <- function(counts, assay = "mRNA", meta_data = NULL,
         colData = col_data, metadata = params
     )
 
-    if (verbose) {
-        message("--- The tTEscanR object has been successfully created ---")
-    }
+    messagetTEscanR("--- The tTEscanR object has been successfully created ---")
     return(mae)
 }
 
@@ -72,8 +68,8 @@ createObject <- function(counts, assay = "mRNA", meta_data = NULL,
 #'
 #' @description
 #' Updates an existing \code{\link[MultiAssayExperiment]{MultiAssayExperiment}}
-#' object by adding or replacing one or more count matrices, sample metadata, or
-#' global parameters.
+#' object by adding or replacing one or more count matrices, sample metadata,
+#' or global parameters.
 #'
 #' @param object An existing \code{tTEscanR_Object}.
 #' @param counts A count matrix or data.frame to append or update.
@@ -84,8 +80,6 @@ createObject <- function(counts, assay = "mRNA", meta_data = NULL,
 #' @param params Optional; a list of global run parameters.
 #' @param overwrite Logical; if \code{TRUE}, overwrites existing assays or
 #'      metadata if the label coincides. Defaults to \code{FALSE}.
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
-#'     Defaults to \code{TRUE}.
 #'
 #' @return An updated \code{\link[MultiAssayExperiment]{MultiAssayExperiment}}
 #'     object.
@@ -105,10 +99,12 @@ createObject <- function(counts, assay = "mRNA", meta_data = NULL,
 #'     counts = default_tTEscanR_tRNA_data,
 #'     assay = "tRNA"
 #' )
-updateObject <- function(object, counts = NULL, assay = NULL, meta_data = NULL,
-    sample_id = NULL, params = NULL, overwrite = FALSE, verbose = TRUE) {
-    if (verbose) message("--- Updating a tTEscanR Object ---")
-    checkObject(object = object, verbose = verbose)
+updateObject <- function(
+    object, counts = NULL, assay = NULL, meta_data = NULL, sample_id = NULL,
+    params = NULL, overwrite = FALSE
+) {
+    messagetTEscanR("--- Updating a tTEscanR Object ---")
+    checkObject(object = object)
     if (is.null(counts) && is.null(meta_data) && is.null(params)) {
         stop("Specify 'counts', 'meta_data', or 'params' to update.")
     }
@@ -118,7 +114,7 @@ updateObject <- function(object, counts = NULL, assay = NULL, meta_data = NULL,
     current_metadata <- S4Vectors::metadata(object)
 
     if (!is.null(counts)) {
-        if (verbose) message("- Updating object counts.")
+        messagetTEscanR("- Updating object counts.")
         counts_list <- checkCountsInput(counts = counts, assay = assay)
         exp_list <- checkPresentData(
             action = "counts", data = exp_list, new_data = counts_list,
@@ -126,7 +122,7 @@ updateObject <- function(object, counts = NULL, assay = NULL, meta_data = NULL,
         )
     }
     if (!is.null(meta_data)) {
-        if (verbose) message("- Updating sample metadata (colData).")
+        messagetTEscanR("- Updating sample metadata (colData).")
         new_col_data <- addColData(meta_data = meta_data, sample_id = sample_id)
         current_col_data <- checkPresentData(
             action = "meta_data", data = current_col_data,
@@ -140,7 +136,7 @@ updateObject <- function(object, counts = NULL, assay = NULL, meta_data = NULL,
         current_col_data <- rbind(current_col_data, new_rows)
     }
     if (!is.null(params)) {
-        if (verbose) message("- Updating global metadata/parameters.")
+        messagetTEscanR("- Updating global metadata/parameters.")
         if (!is.list(params) || is.null(names(params))) {
             stop("'params' must be a named list.")
         }
@@ -150,14 +146,11 @@ updateObject <- function(object, counts = NULL, assay = NULL, meta_data = NULL,
         experiments = exp_list, colData = current_col_data,
         metadata = current_metadata
     ) ## Re-construct MultiAssayExperiment
-    if (verbose) {
-        message("--- The tTEscanR object has been successfully updated ---")
-    }
+    messagetTEscanR("--- The tTEscanR object has been successfully updated ---")
     return(object)
 }
 
-checkPresentData <- function(action, data, new_data, overwrite){
-
+checkPresentData <- function(action, data, new_data, overwrite) {
     if (action == "counts") {
         labels <- names(data)
         new_labels <- names(new_data)
@@ -190,7 +183,6 @@ checkPresentData <- function(action, data, new_data, overwrite){
     }
 
     return(data)
-
 }
 
 addColData <- function(meta_data, sample_id) {
@@ -206,7 +198,7 @@ addColData <- function(meta_data, sample_id) {
                 "column to consider."
             )
         } else {
-            if (sample_id %in% colnames(meta_data)){
+            if (sample_id %in% colnames(meta_data)) {
                 rownames(meta_data) <- meta_data[[sample_id]]
             } else {
                 stop("The 'sample_id' is not present in 'meta_data'.")
@@ -219,13 +211,12 @@ addColData <- function(meta_data, sample_id) {
 }
 
 checkCountsInput <- function(counts, assay) {
-    if (is.matrix(counts) || is.data.frame(counts)) {
+    if (isTableLike(counts)) {
         if (is.null(assay)) {
             stop("As 'counts' is not a named list 'assay' is required.")
         }
 
         counts_list <- stats::setNames(list(counts), assay)
-
     } else if (is.list(counts)) {
         if (is.null(names(counts))) {
             if (is.null(assay) || length(assay) != length(counts)) {
@@ -238,7 +229,6 @@ checkCountsInput <- function(counts, assay) {
         } else {
             counts_list <- counts
         }
-
     } else {
         stop("'counts' must be a matrix, data.frame, or list of matrices.")
     }
@@ -336,13 +326,14 @@ checkParamPresent <- function(object, param_name, compute = FALSE) {
     return(TRUE) # Param exists
 }
 
-checkObject <- function(object, verbose) {
+checkObject <- function(object) {
     if (!inherits(object, "MultiAssayExperiment")) {
         stop("'object' must be a MultiAssayExperiment object.")
     }
-    if (verbose) {
-        message("- The input consists of a proper MultiAssayExperiment object.")
-    }
+
+    messagetTEscanR(
+        "- The input consists of a proper MultiAssayExperiment object."
+    )
 
     return(invisible(NULL))
 }

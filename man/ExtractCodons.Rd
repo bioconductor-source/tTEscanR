@@ -4,14 +4,11 @@
 \alias{extractCodons}
 \title{Extract Codon Composition of Sequences}
 \usage{
-extractCodons(sequences, verbose = TRUE)
+extractCodons(sequences)
 }
 \arguments{
 \item{sequences}{A \code{list} of nucleotide sequences (character strings)
 from which to extract the codon composition.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
 }
 \value{
 Codon frequency per gene table of the \code{sequences}.

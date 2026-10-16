@@ -8,8 +8,7 @@ test_that("runPipeline validates required arguments before execution", {
         mRNA_data = default_tTEscanR_mRNA_data,
         tRNA_data = default_tTEscanR_tRNA_data,
         meta_data = default_tTEscanR_metadata,
-        sample_id = "conditions",
-        verbose = FALSE
+        sample_id = "conditions"
     )
 
     ## CASE 1: Missing required batch parameter
@@ -23,7 +22,7 @@ test_that("runPipeline validates required arguments before execution", {
 
     ## CASE 4: Invalid batch column name (not in metadata)
     expect_error(do.call(runPipeline, c(base_args, list(batch = "tissues", species = "hg38"))), "correction factor was not found")
- })
+})
 
 test_that("runPipeline executes successfully across full and lightweight configurations", {
     ## CASE 1: Full execution with default DESeq and additional metrics
@@ -31,11 +30,8 @@ test_that("runPipeline executes successfully across full and lightweight configu
         mRNA_data = default_tTEscanR_mRNA_data,
         tRNA_data = default_tTEscanR_tRNA_data,
         meta_data = default_tTEscanR_metadata,
-        batch = "tissue",
-        species = "hg38",
-        sample_id = "conditions",
-        compute_pairwise = FALSE,
-        verbose = TRUE
+        batch = "tissue", species = "hg38", sample_id = "conditions",
+        compute_pairwise = FALSE
     ))
 
     expect_s4_class(res_full, "MultiAssayExperiment")
@@ -45,13 +41,8 @@ test_that("runPipeline executes successfully across full and lightweight configu
         mRNA_data = default_tTEscanR_mRNA_data,
         tRNA_data = default_tTEscanR_tRNA_data,
         meta_data = default_tTEscanR_metadata,
-        batch = "tissue",
-        species = "hg38",
-        sample_id = "conditions",
-        runDESeq = FALSE,
-        additional_metrics = FALSE,
-        compute_pairwise = FALSE,
-        verbose = FALSE
+        batch = "tissue", species = "hg38", sample_id = "conditions",
+        runDESeq = FALSE, additional_metrics = FALSE, compute_pairwise = FALSE
     ))
 
     expect_s4_class(res_fast, "MultiAssayExperiment")

@@ -18,8 +18,6 @@
 #'     to \code{TRUE}.
 #' @param overwrite Logical; if \code{TRUE}, overwrites any existing tTE table
 #'     in the \code{object}. Defaults to \code{FALSE}.
-#' @param verbose Logical; if \code{TRUE}, displays information messages.
-#'     Defaults to \code{TRUE}.
 #'
 #' @return An updated \code{\link[MultiAssayExperiment]{MultiAssayExperiment}}
 #'     containing a new layer of information representing the translation
@@ -46,17 +44,15 @@
 #' tTEscanR_obj <- computeTheoreticalTE(
 #'     object = tTEscanR_obj, level = "codon", compute_significance = FALSE
 #' )
-computeTheoreticalTE <- function(object, level = c("codon", "aa", "both"),
-    genetic_code = "Standard",
-    corr_method = c("spearman", "pearson", "kendall"),
-    compute_significance = TRUE, overwrite = FALSE, verbose = TRUE) {
-    if (verbose) {
-        message(
-            "\n--- Computation of the theoretical translation efficiency ",
-            "(tTE) ---"
-        )
-    }
-    sections <- generalChecksComputetTE(object = object, verbose = verbose)
+computeTheoreticalTE <- function(
+    object, level = c("codon", "aa", "both"), genetic_code = "Standard",
+    compute_significance = TRUE, overwrite = FALSE,
+    corr_method = c("spearman", "pearson", "kendall")
+) {
+    messagetTEscanR(
+        "\n--- Computation of the theoretical translation efficiency (tTE) ---"
+    )
+    sections <- generalChecksComputetTE(object = object)
     meta <- sections$meta
     batch <- sections$batch
     corr_method <- match.arg(corr_method)
@@ -67,29 +63,29 @@ computeTheoreticalTE <- function(object, level = c("codon", "aa", "both"),
         stop("Please specify a valid 'level' input parameter: codon, aa, both.")
     }
     results <- list() # Empty list to store the results
-    if (verbose) message("1 . COMPLETED\n", "2 . Computing the tTE analysis.")
+    messagetTEscanR("1 . COMPLETED\n", "2 . Computing the tTE analysis.")
     for (i in target_levels) {
         results <- helperComputetTE(
-            level = i, results = results, verbose = verbose, meta = meta,
-            object = object, batch = batch, genetic_code = genetic_code,
+            level = i, results = results, meta = meta, object = object,
+            batch = batch, genetic_code = genetic_code,
             sig = compute_significance, corr = corr_method
         )
     }
-    if (verbose) {
-        message("\n2 . COMPLETED\n", "--- The tTE was properly computed ---\n")
-        message("- Updating the tTEscanR object.")
-    }
+    messagetTEscanR(
+        "\n2 . COMPLETED\n", "--- The tTE was properly computed ---\n",
+        "- Updating the tTEscanR object."
+    )
     tTE_results <- names(results)
     object <- updateObject(
-        object = object, verbose = FALSE,
-        params = list(tTE_results = results), overwrite = overwrite
+        object = object, params = list(tTE_results = results),
+        overwrite = overwrite
     )
     return(object)
 }
 
-generalChecksComputetTE <- function(object, verbose) {
-    if (verbose) message("1 . Checking the format of the input data.")
-    checkObject(object = object, verbose = verbose)
+generalChecksComputetTE <- function(object) {
+    messagetTEscanR("1 . Checking the format of the input data.")
+    checkObject(object = object)
 
     ## Evaluate that the required data and metadata are present in the object
     checkAssayPresent(object = object, assay_name = "tRNA")
@@ -106,9 +102,10 @@ generalChecksComputetTE <- function(object, verbose) {
     return(list(batch = batch, meta = meta))
 }
 
-helperComputetTE <- function(results, level, verbose, object, meta, batch,
-    corr, sig, genetic_code) {
-    if (verbose) message("\nProcessing level: ", level)
+helperComputetTE <- function(
+    results, level, object, meta, batch, corr, sig, genetic_code
+) {
+    messagetTEscanR("\nProcessing level: ", level)
     config <- assay_map_TE[[level]]
     if (config$mRNA %in% names(object)) {
         mRNA <- SummarizedExperiment::assay(object, config$mRNA)
@@ -117,17 +114,16 @@ helperComputetTE <- function(results, level, verbose, object, meta, batch,
         stop("The '", config$mRNA, "' was not found in the 'object'.")
     }
     if (config$tRNA %in% names(object)) {
-        tRNA <-  SummarizedExperiment::assay(object, config$tRNA)
+        tRNA <- SummarizedExperiment::assay(object, config$tRNA)
         checkDataFrame(data = tRNA)
     } else {
         stop("The '", config$tRNA, "' was not found in the 'object'.")
     }
-    filt1 <- filterMatrix( # Retain matching conditions
-        data_mRNA = mRNA, data_tRNA = tRNA, level = level, verbose = verbose
-    )
-    if (verbose) message("- Filtering the metadata by intersecting conditions.")
+    ## Retain matching conditions
+    filt1 <- filterMatrix(data_mRNA = mRNA, data_tRNA = tRNA, level = level)
+    messagetTEscanR("- Filtering the metadata by intersecting conditions.")
     filt2 <- filterByMetadata(data = filt1$mRNA, metadata = meta)
-    if (verbose) message("- Size-correcting the data.")
+    messagetTEscanR("- Size-correcting the data.")
     mRNA_filt <- computeSizeCorrection(
         data = filt2$data, metadata = filt2$metadata, batch = batch
     )
@@ -135,12 +131,11 @@ helperComputetTE <- function(results, level, verbose, object, meta, batch,
         data = filt1$tRNA, metadata = filt2$metadata, batch = batch
     )
     tTE_res <- computeCorrelation( # Correlation mRNA and the tRNA data
-        data_mRNA = mRNA_filt, data_tRNA = tRNA_filt, corr_method = corr,
-        verbose = verbose
+        data_mRNA = mRNA_filt, data_tRNA = tRNA_filt, corr_method = corr
     )
     if (isTRUE(sig)) {
-        if (verbose) message("- Computing statistical significance (may take time)...")
-        tRNA <-  SummarizedExperiment::assay(object, "tRNA")
+        messagetTEscanR("- Computing statistical significance (may take time)...")
+        tRNA <- SummarizedExperiment::assay(object, "tRNA")
         tRNA <- tRNA[, colnames(filt1$mRNA), drop = FALSE]
         checkDataFrame(data = tRNA) # tRNA used to increase num. ft shuffling
         tRNA <- computeSizeCorrection(
@@ -149,11 +144,11 @@ helperComputetTE <- function(results, level, verbose, object, meta, batch,
         tTE_res <- computeStatisticalSignificance(
             level = level, tTE_scores = tTE_res, data_mRNA = mRNA_filt,
             genetic_code = genetic_code, data_tRNA = tRNA_filt,
-            tRNA_exp = tRNA, corr_method = corr, verbose = verbose
+            tRNA_exp = tRNA, corr_method = corr
         )
     }
     results[[config$id]] <- tTE_res
-    if (verbose) message("\nCompleted the processing level: ", level)
+    messagetTEscanR("\nCompleted the processing level: ", level)
     return(results)
 }
 
@@ -198,8 +193,10 @@ assignMapLevel <- function(level, tRNA_exp, data_mRNA, genetic_code) {
     return(list(data_mRNA = data_mRNA, tRNA_map_level = tRNA_map_level))
 }
 
-computePvalues <- function(tTE_conditions, data_mRNA, tRNA_exp_filtered,
-    N_perm, map_factor, corr_method, tTE_scores) {
+computePvalues <- function(
+    tTE_conditions, data_mRNA, tRNA_exp_filtered, N_perm, map_factor,
+    corr_method, tTE_scores
+) {
     n_cond <- length(tTE_conditions)
     tTE_p_values <- numeric(n_cond) # Empty vector, store significance results
     M <- Matrix::sparse.model.matrix(~ 0 + map_factor)
@@ -245,8 +242,10 @@ computePvalues <- function(tTE_conditions, data_mRNA, tRNA_exp_filtered,
     return(tTEresult_table)
 }
 
-computeStatisticalSignificance <- function(level, tTE_scores, data_mRNA,
-    data_tRNA, tRNA_exp, corr_method, genetic_code, N_perm = 1000, verbose) {
+computeStatisticalSignificance <- function(
+    level, tTE_scores, data_mRNA, data_tRNA, tRNA_exp, corr_method,
+    genetic_code, N_perm = 1000
+) {
     map_results <- assignMapLevel(
         tRNA_exp = tRNA_exp, data_mRNA = data_mRNA,
         genetic_code = genetic_code, level = level
@@ -274,8 +273,8 @@ computeStatisticalSignificance <- function(level, tTE_scores, data_mRNA,
     return(tTE_result)
 }
 
-computeCorrelation <- function(data_mRNA, data_tRNA, corr_method, verbose) {
-    if (verbose) message("- Computing the ", corr_method, " correlation.")
+computeCorrelation <- function(data_mRNA, data_tRNA, corr_method) {
+    messagetTEscanR("- Computing the ", corr_method, " correlation.")
 
     ## Extract the features and the conditions to consider
     ## Both datasets have been filtered for common conditions
@@ -297,8 +296,7 @@ computeCorrelation <- function(data_mRNA, data_tRNA, corr_method, verbose) {
     return(tTEs_at_level) # Vector: features and correlation value (tTE score)
 }
 
-filterMatrix <- function(data_mRNA, data_tRNA, level = c("codon", "aa"),
-    verbose) {
+filterMatrix <- function(data_mRNA, data_tRNA, level = c("codon", "aa")) {
     level <- match.arg(level)
     ## Extracting the matching conditions
     tTE_conditions <- intersect(colnames(data_mRNA), colnames(data_tRNA))
@@ -331,13 +329,11 @@ filterMatrix <- function(data_mRNA, data_tRNA, level = c("codon", "aa"),
         mRNA_filtered_rows <- tTE_factors
         tRNA_filtered_rows <- tTE_factors
     }
-    if (verbose) {
-        message(
-            "- Found ", length(tTE_conditions), " conditions and ",
-            length(tRNA_filtered_rows), " features."
-        )
-    }
-    if (verbose) message("- Filtering the data by the intersecting conditions.")
+    messagetTEscanR(
+        "- Found ", length(tTE_conditions), " conditions and ",
+        length(tRNA_filtered_rows), " features."
+    )
+    messagetTEscanR("- Filtering the data by the intersecting conditions.")
     filtered_mRNA <- data_mRNA[mRNA_filtered_rows, tTE_conditions, drop = FALSE]
     filtered_tRNA <- data_tRNA[tRNA_filtered_rows, tTE_conditions, drop = FALSE]
     checkDataFrame(data = filtered_mRNA)

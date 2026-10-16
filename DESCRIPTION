@@ -1,7 +1,7 @@
 Package: tTEscanR
 Title: A user-friendly integrative R package for quantifying and visualizing 
     translation efficiency from sequencing data in diverse biological systems
-Version: 0.99.1
+Version: 0.99.2
 Authors@R: 
     c(
     person("Ana", "Varas-Sánchez", 
@@ -94,5 +94,4 @@ Suggests:
 Config/testthat/edition: 3
 biocViews: Software, Epitranscriptomics, Transcriptomics, GeneExpression, GeneRegulation, Sequencing, SingleCell, CellBasedAssays
 Roxygen: list(markdown = TRUE, r6 = FALSE)
-RoxygenNote: 8.0.0
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.1

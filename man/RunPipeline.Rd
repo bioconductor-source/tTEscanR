@@ -18,7 +18,6 @@ runPipeline(
   species = NULL,
   genetic_code = "Standard",
   reduce = 100,
-  verbose = TRUE,
   ...
 )
 }
@@ -66,9 +65,6 @@ to be used. Defaults to \code{"Standard"}.}
 
 \item{reduce}{Numeric; a scaling factor used to normalize large expression
 values that exceed R's handling capacity. Defaults to 100.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
 
 \item{...}{Additional arguments passed directly to
 \code{\link{runDEAnalysis}} (e.g., \code{dim_reduct},

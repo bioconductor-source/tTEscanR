@@ -19,8 +19,7 @@ plotDistribution(
   free_scale = TRUE,
   filename = NULL,
   show_legend = "none",
-  add_titles = TRUE,
-  verbose = TRUE
+  add_titles = TRUE
 )
 }
 \arguments{
@@ -66,9 +65,6 @@ have get different scales. Defaults to \code{TRUE}.}
 position of the legend.}
 
 \item{add_titles}{Logical; if \code{TRUE}, includes titles in the plot.
-Defaults to \code{TRUE}.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
 Defaults to \code{TRUE}.}
 }
 \value{

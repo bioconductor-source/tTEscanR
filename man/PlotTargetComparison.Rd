@@ -14,8 +14,7 @@ plotTargetComparison(
   show_difference = TRUE,
   add_titles = TRUE,
   filename = NULL,
-  show_legend = "none",
-  verbose = TRUE
+  show_legend = "none"
 )
 }
 \arguments{
@@ -45,9 +44,6 @@ Defaults to \code{TRUE}.}
 \item{show_legend}{Either \code{"none"} (default), \code{"top"},
 \code{"bottom"}, \code{"right"} or \code{"left"} to specify the
 position of the legend.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
 }
 \value{
 A \code{ggplot} object representing the requested distribution plot.

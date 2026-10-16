@@ -8,10 +8,9 @@ computeTheoreticalTE(
   object,
   level = c("codon", "aa", "both"),
   genetic_code = "Standard",
-  corr_method = c("spearman", "pearson", "kendall"),
   compute_significance = TRUE,
   overwrite = FALSE,
-  verbose = TRUE
+  corr_method = c("spearman", "pearson", "kendall")
 )
 }
 \arguments{
@@ -25,9 +24,6 @@ which analysis to perform.}
 \item{genetic_code}{A \code{character} string to specify the genetic code to
 be used. Defaults to \code{"Standard"}.}
 
-\item{corr_method}{A correlation method accepted by \code{\link{cor}}.
-Defaults to \code{"spearman"}.}
-
 \item{compute_significance}{Logical; if \code{TRUE}, computes the
 statistical significance (p-value) of the tTE scores. Defaults
 to \code{TRUE}.}
@@ -35,8 +31,8 @@ to \code{TRUE}.}
 \item{overwrite}{Logical; if \code{TRUE}, overwrites any existing tTE table
 in the \code{object}. Defaults to \code{FALSE}.}
 
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
+\item{corr_method}{A correlation method accepted by \code{\link{cor}}.
+Defaults to \code{"spearman"}.}
 }
 \value{
 An updated \code{\link[MultiAssayExperiment]{MultiAssayExperiment}}

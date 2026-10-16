@@ -66,7 +66,8 @@ mock_sig_data <- data.frame(
     stringsAsFactors = FALSE
 )
 
-mock_plot <- ggplot2::ggplot() + ggplot2::geom_blank()
+mock_plot <- ggplot2::ggplot() +
+    ggplot2::geom_blank()
 
 # Unit Tests
 
@@ -78,8 +79,7 @@ test_that("Testing parameters from plotDistribution", {
             x_axis_col = "Codon",
             y_axis_col = "Codon",
             condition_col = "Condition",
-            targeted_arg = "Treatment",
-            verbose = FALSE
+            targeted_arg = "Treatment"
         ),
         "The 'data' column Codon is not numeric."
     )
@@ -91,8 +91,7 @@ test_that("Testing parameters from plotDistribution", {
             x_axis_col = "Expression",
             y_axis_col = "Expression",
             condition_col = "Condition",
-            targeted_arg = "Treatment",
-            verbose = FALSE
+            targeted_arg = "Treatment"
         ),
         "The 'data' column Expression is not categorical."
     )
@@ -104,8 +103,7 @@ test_that("Testing parameters from plotDistribution", {
             x_axis_col = "Codon",
             y_axis_col = "Expression",
             condition_col = "Codon",
-            targeted_arg = "Treatment",
-            verbose = FALSE
+            targeted_arg = "Treatment"
         ),
         "The argument Treatment has not been found in the data."
     )
@@ -116,8 +114,7 @@ test_that("Testing parameters from plotDistribution", {
             plot = "jitter",
             x_axis_col = "Codon",
             y_axis_col = "Expression",
-            condition_col = "Expression",
-            verbose = FALSE
+            condition_col = "Expression"
         ),
         "The 'data' column Expression is not categorical."
     )
@@ -129,8 +126,7 @@ test_that("plotDistribution returns a valid ggplot object", {
         plot = "jitter",
         x_axis_col = "Codon",
         y_axis_col = "Expression",
-        condition_col = "Condition",
-        verbose = FALSE
+        condition_col = "Condition"
     )
     expect_s3_class(p, "ggplot")
     expect_equal(rlang::as_label(p$mapping$x), "Codon")
@@ -141,8 +137,7 @@ test_that("plotDistribution returns a valid ggplot object", {
         plot = "barplot",
         x_axis_col = "Codon",
         y_axis_col = "Expression",
-        condition_col = "Condition",
-        verbose = FALSE
+        condition_col = "Condition"
     )
     expect_s3_class(p, "ggplot")
 
@@ -151,8 +146,7 @@ test_that("plotDistribution returns a valid ggplot object", {
         plot = "boxplot",
         x_axis_col = "Codon",
         y_axis_col = "Expression",
-        condition_col = "Condition",
-        verbose = FALSE
+        condition_col = "Condition"
     )
     expect_s3_class(p, "ggplot")
 
@@ -161,8 +155,7 @@ test_that("plotDistribution returns a valid ggplot object", {
         plot = "dot",
         x_axis_col = "Codon",
         y_axis_col = "Expression",
-        condition_col = "Condition",
-        verbose = FALSE
+        condition_col = "Condition"
     )
     expect_s3_class(p, "ggplot")
 
@@ -172,8 +165,7 @@ test_that("plotDistribution returns a valid ggplot object", {
             plot = "bar",
             x_axis_col = "Codon",
             y_axis_col = "Expression",
-            condition_col = "Condition",
-            verbose = FALSE
+            condition_col = "Condition"
         ),
         "Invalid 'plot' provided: 'bar'"
     )
@@ -186,8 +178,7 @@ test_that("plotDistribution handles targeted_arg logic correctly", {
         x_axis_col = "Codon",
         y_axis_col = "Expression",
         condition_col = "Condition",
-        targeted_arg = "Treatment",
-        verbose = FALSE
+        targeted_arg = "Treatment"
     )
     expect_s3_class(p, "ggplot")
 
@@ -197,8 +188,7 @@ test_that("plotDistribution handles targeted_arg logic correctly", {
         x_axis_col = "Codon",
         y_axis_col = "Expression",
         condition_col = "Condition",
-        targeted_arg = list("Treatment"),
-        verbose = FALSE
+        targeted_arg = list("Treatment")
     )
     expect_s3_class(p_list, "ggplot")
 
@@ -209,8 +199,7 @@ test_that("plotDistribution handles targeted_arg logic correctly", {
             x_axis_col = "Codon",
             y_axis_col = "Expression",
             condition_col = "Condition",
-            targeted_arg = "NonExistentCondition",
-            verbose = FALSE
+            targeted_arg = "NonExistentCondition"
         ),
         "The argument NonExistentCondition has not been found in the data"
     )
@@ -225,8 +214,7 @@ test_that("plotDistribution handles different color palettes", {
             x_axis_col = "Codon",
             y_axis_col = "Expression",
             condition_col = "Condition",
-            color_palette = insufficient_colors,
-            verbose = FALSE
+            color_palette = insufficient_colors
         ),
         "The number of colors in 'color_palette' does not correspond to the number of categories needed"
     )
@@ -239,8 +227,7 @@ test_that("plotDistribution handles different color palettes", {
             x_axis_col = "Codon",
             y_axis_col = "Expression",
             condition_col = "Condition",
-            color_palette = extra_colors,
-            verbose = FALSE
+            color_palette = extra_colors
         )
     )
 
@@ -251,8 +238,7 @@ test_that("plotDistribution handles different color palettes", {
             x_axis_col = "Codon",
             y_axis_col = "Expression",
             condition_col = "Condition",
-            color_palette = list(extra_colors),
-            verbose = FALSE
+            color_palette = list(extra_colors)
         )
     )
 
@@ -264,8 +250,7 @@ test_that("plotDistribution handles different color palettes", {
             x_axis_col = "Codon",
             y_axis_col = "Expression",
             condition_col = "Condition",
-            color_palette = named_colors,
-            verbose = FALSE
+            color_palette = named_colors
         )
     )
 
@@ -276,8 +261,7 @@ test_that("plotDistribution handles different color palettes", {
             x_axis_col = "Codon",
             y_axis_col = "Expression",
             condition_col = "Codon",
-            color_palette = named_colors,
-            verbose = FALSE
+            color_palette = named_colors
         ),
         "Provided 'color_palette' names do not match data categories"
     )
@@ -292,8 +276,7 @@ test_that("plotDistribution applies faceting parameters", {
         y_axis_col = "Expression",
         condition_col = "Condition",
         facet_col = "Tissue",
-        ncols = 2,
-        verbose = FALSE
+        ncols = 2
     )
     expect_s3_class(p$facet, "FacetWrap")
 
@@ -305,8 +288,7 @@ test_that("plotDistribution applies faceting parameters", {
             x_axis_col = "Codon",
             y_axis_col = "Expression",
             condition_col = "Condition",
-            facet_col = "Expression",
-            verbose = FALSE
+            facet_col = "Expression"
         ),
         "The 'data' column Expression is not categorical."
     )
@@ -318,8 +300,7 @@ test_that("plotDistribution testing the display of the legend", {
         x_axis_col = "Codon",
         y_axis_col = "Expression",
         condition_col = "Condition",
-        show_legend = "none",
-        verbose = FALSE
+        show_legend = "none"
     )
     expect_equal(p$theme$legend.position, "none")
 
@@ -328,8 +309,7 @@ test_that("plotDistribution testing the display of the legend", {
         x_axis_col = "Codon",
         y_axis_col = "Expression",
         condition_col = "Condition",
-        show_legend = "bottom",
-        verbose = FALSE
+        show_legend = "bottom"
     )
     expect_equal(p$theme$legend.position, "bottom")
 
@@ -339,8 +319,7 @@ test_that("plotDistribution testing the display of the legend", {
             x_axis_col = "Codon",
             y_axis_col = "Expression",
             condition_col = "Condition",
-            show_legend = "corner",
-            verbose = FALSE
+            show_legend = "corner"
         ),
         "Specify a suitable 'show_legend' parameter"
     )
@@ -351,8 +330,7 @@ test_that("plotDistribution testing the display of the legend", {
             x_axis_col = "Codon",
             y_axis_col = "Expression",
             condition_col = "Condition",
-            show_legend = FALSE,
-            verbose = FALSE
+            show_legend = FALSE
         ),
         "Specify a suitable 'show_legend' parameter"
     )
@@ -364,8 +342,7 @@ test_that("plotDistribution checking the different bar parameters", {
         plot = "barplot",
         x_axis_col = "Codon",
         y_axis_col = "Expression",
-        condition_col = "Condition",
-        verbose = FALSE
+        condition_col = "Condition"
     )
     pos <- p$layers[[1]]$position
     expect_s3_class(pos, "PositionDodge")
@@ -376,8 +353,7 @@ test_that("plotDistribution checking the different bar parameters", {
         bar_position = "stack",
         x_axis_col = "Codon",
         y_axis_col = "Expression",
-        condition_col = "Condition",
-        verbose = FALSE
+        condition_col = "Condition"
     )
     pos <- p$layers[[1]]$position
     expect_s3_class(pos, "PositionStack")
@@ -389,8 +365,7 @@ test_that("plotDistribution checking the different bar parameters", {
             bar_position = "doge",
             x_axis_col = "Codon",
             y_axis_col = "Expression",
-            condition_col = "Condition",
-            verbose = FALSE
+            condition_col = "Condition"
         ),
         "Specify a suitable 'bar_position' parameter."
     )
@@ -402,8 +377,7 @@ test_that("plotDistribution checking the different bar parameters", {
             bar_position = 123,
             x_axis_col = "Codon",
             y_axis_col = "Expression",
-            condition_col = "Condition",
-            verbose = FALSE
+            condition_col = "Condition"
         ),
         "Specify a suitable 'bar_position' parameter."
     )
@@ -415,8 +389,7 @@ test_that("plotTargetComparison general checks", {
             target_data = mock_target,
             overall_data = mock_target,
             x_axis_col = "Codon",
-            y_axis_col = "Frequency",
-            verbose = FALSE
+            y_axis_col = "Frequency"
         )
     )
 
@@ -425,8 +398,7 @@ test_that("plotTargetComparison general checks", {
             target_data = mock_target,
             overall_data = mock_overall,
             x_axis_col = "Codon",
-            y_axis_col = "Frequency",
-            verbose = FALSE
+            y_axis_col = "Frequency"
         )
     )
 })
@@ -437,8 +409,7 @@ test_that("plotTargetComparison throws an error for missing columns", {
             target_data = mock_target,
             overall_data = mock_overall,
             x_axis_col = "NonExistentColumn",
-            y_axis_col = "Frequency",
-            verbose = FALSE
+            y_axis_col = "Frequency"
         ),
         "Invalid 'x_axis_col' provided: 'NonExistentColumn'."
     )
@@ -448,8 +419,7 @@ test_that("plotTargetComparison throws an error for missing columns", {
             target_data = mock_target,
             overall_data = mock_overall,
             x_axis_col = "Codon",
-            y_axis_col = "NonExistentColumn",
-            verbose = FALSE
+            y_axis_col = "NonExistentColumn"
         ),
         "Invalid 'y_axis_col' provided: 'NonExistentColumn'."
     )
@@ -462,8 +432,7 @@ test_that("plotTargetComparison builds all 3 layers when show_difference = TRUE"
         x_axis_col = "Codon",
         y_axis_col = "Frequency",
         color_palette = c("grey", "lightpink", "lightblue"),
-        show_difference = TRUE,
-        verbose = FALSE
+        show_difference = TRUE
     )
 
     expect_s3_class(p, "ggplot")
@@ -483,8 +452,7 @@ test_that("plotTargetComparison skips geom_segment when show_difference = FALSE"
         x_axis_col = "Codon",
         y_axis_col = "Frequency",
         color_palette = c("grey", "lightpink", "lightblue"),
-        show_difference = FALSE,
-        verbose = FALSE
+        show_difference = FALSE
     )
 
     expect_length(p$layers, 2)
@@ -498,8 +466,7 @@ test_that("Testing parameters for plotTargetComparison", {
             target_data = mock_target,
             overall_data = mock_overall,
             x_axis_col = "Frequency",
-            y_axis_col = "Frequency",
-            verbose = FALSE
+            y_axis_col = "Frequency"
         ),
         "The 'overall_data' column Frequency is not categorical."
     )
@@ -509,8 +476,7 @@ test_that("Testing parameters for plotTargetComparison", {
             target_data = mock_target,
             overall_data = mock_overall,
             x_axis_col = "Codon",
-            y_axis_col = "Codon",
-            verbose = FALSE
+            y_axis_col = "Codon"
         ),
         "The 'overall_data' column Codon is not numeric"
     )
@@ -541,8 +507,7 @@ test_that("plotProportion executes successfully with standard layouts", {
         data = mock_prop_data,
         plot = "bar",
         var_numerical = "Frequency",
-        var_categorical = "Codon",
-        verbose = FALSE
+        var_categorical = "Codon"
     )
     expect_type(res, "list")
     expect_s3_class(res$plot, "ggplot")
@@ -554,8 +519,7 @@ test_that("plotProportion executes successfully with standard layouts", {
         data = mock_prop_data,
         plot = "donut",
         var_numerical = "Frequency",
-        var_categorical = "Codon",
-        verbose = FALSE
+        var_categorical = "Codon"
     )
     expect_false(is.null(res))
 
@@ -564,8 +528,7 @@ test_that("plotProportion executes successfully with standard layouts", {
         data = mock_prop_data,
         plot = "radar",
         var_numerical = "Frequency",
-        var_categorical = "Codon",
-        verbose = FALSE
+        var_categorical = "Codon"
     )
     expect_false(is.null(res))
 })
@@ -622,8 +585,7 @@ test_that("plotTEscore runs successfully and returns a list with a plot and stat
             index_col = "SampleID",
             class_col = "CellType",
             target_col = "Treatment",
-            add_stats = TRUE,
-            verbose = FALSE
+            add_stats = TRUE
         ),
         "Invalid 'data columns' provided: 'condition', 'p_value'."
     )
@@ -638,8 +600,7 @@ test_that("plotTEscore runs successfully and returns a list with a plot and stat
             index_col = "SampleID",
             class_col = "CellType",
             target_col = "Treatment",
-            add_stats = TRUE,
-            verbose = FALSE
+            add_stats = TRUE
         ),
         "Invalid 'data columns' provided: 'condition'."
     )
@@ -654,8 +615,7 @@ test_that("plotTEscore runs successfully and returns a list with a plot and stat
             index_col = "conditions",
             class_col = "CellType",
             target_col = "Treatment",
-            add_stats = TRUE,
-            verbose = FALSE
+            add_stats = TRUE
         ),
         "Invalid 'index_col' provided: 'conditions'."
     )
@@ -669,8 +629,7 @@ test_that("plotTEscore runs successfully and returns a list with a plot and stat
         index_col = "SampleID",
         class_col = "CellType",
         target_col = "Treatment",
-        add_stats = TRUE,
-        verbose = FALSE
+        add_stats = TRUE
     )
 
     expect_type(res, "list")
@@ -698,8 +657,7 @@ test_that("plotTEscore runs successfully and returns a list with a plot and stat
             index_col = "SampleID",
             class_col = "CellType",
             target_col = "Treatment",
-            add_stats = TRUE,
-            verbose = FALSE
+            add_stats = TRUE
         )
     })
 })
@@ -715,8 +673,7 @@ test_that("plotTEscore skips stat overlays and returns NULL for stats when add_s
             index_col = "SampleID",
             class_col = "CellType",
             target_col = "Treatment",
-            add_stats = FALSE,
-            verbose = FALSE
+            add_stats = FALSE
         ),
         "The 'target_col' will be ignored as 'add_stats' is not enabled."
     )
@@ -729,8 +686,7 @@ test_that("plotTEscore skips stat overlays and returns NULL for stats when add_s
         pval_col = "tTE",
         index_col = "SampleID",
         class_col = "CellType",
-        add_stats = FALSE,
-        verbose = FALSE
+        add_stats = FALSE
     )
     expect_type(res, "list")
     expect_s3_class(res$plot, "ggplot")
@@ -751,8 +707,7 @@ test_that("plotTEscore successfully applies different modes of color_palette", {
         index_col = "SampleID",
         class_col = "CellType",
         color_palette = my_colors,
-        add_stats = FALSE,
-        verbose = FALSE
+        add_stats = FALSE
     )
     ggplot_built <- ggplot2::ggplot_build(res$plot)
     plot_colors <- unique(ggplot_built$data[[1]]$fill)
@@ -768,8 +723,7 @@ test_that("plotTEscore successfully applies different modes of color_palette", {
             index_col = "SampleID",
             class_col = "Treatment",
             color_palette = list_colors_correct,
-            add_stats = FALSE,
-            verbose = FALSE
+            add_stats = FALSE
         )
     )
     expect_s3_class(res$plot, "ggplot")
@@ -784,8 +738,7 @@ test_that("plotTEscore successfully applies different modes of color_palette", {
             index_col = "SampleID",
             class_col = "Treatment",
             color_palette = list_colors,
-            add_stats = FALSE,
-            verbose = FALSE
+            add_stats = FALSE
         ),
         "Palette names do not match data categories"
     )
@@ -824,8 +777,7 @@ test_that("plotCorrelation runs successfully with basic settings", {
         x_axis_col = "Usage_Control",
         y_axis_col = "Usage_Treatment",
         condition_col = "Group",
-        add_titles = FALSE,
-        verbose = FALSE
+        add_titles = FALSE
     )
     expect_s3_class(p, "ggplot")
     expect_equal(rlang::as_label(p$mapping$x), "Usage_Control")
@@ -839,8 +791,7 @@ test_that("plotCorrelation runs successfully with basic settings", {
         y_axis_col = "Usage_Treatment",
         condition_col = "Group",
         extra_val = 0.854,
-        add_titles = FALSE,
-        verbose = FALSE
+        add_titles = FALSE
     )
     ann_layer <- p$layers[[length(p$layers)]]
     expect_s3_class(ann_layer$geom, "GeomText")
@@ -854,8 +805,7 @@ test_that("plotCorrelation safely uses the additional parameters", {
         y_axis_col = "Usage_Treatment",
         condition_col = "Group",
         label_col = "Codon",
-        add_titles = FALSE,
-        verbose = FALSE
+        add_titles = FALSE
     )
 
     geoms <- sapply(p$layers, function(l) class(l$geom)[1])
@@ -868,8 +818,7 @@ test_that("plotCorrelation safely uses the additional parameters", {
             y_axis_col = "Usage_Treatment",
             condition_col = "Group",
             targeted_arg = "Phe",
-            add_titles = FALSE,
-            verbose = FALSE
+            add_titles = FALSE
         )
     })
     expect_s3_class(p, "ggplot")
@@ -880,8 +829,7 @@ test_that("plotPermutation builds multi-layered empirical null visualization wit
         permut_data = mock_permut_data,
         sig_data = mock_sig_data,
         color_palette = c(Treatment_A = "#FF0000"),
-        add_titles = TRUE,
-        verbose = FALSE
+        add_titles = TRUE
     )
     expect_s3_class(p, "ggplot")
 
@@ -908,8 +856,7 @@ test_that("plotPermutation successfully handles flat, zero-variance permutation 
         p <- plotPermutation(
             permut_data = flat_permut_data,
             sig_data = mock_sig_data[1, ],
-            add_titles = FALSE,
-            verbose = FALSE
+            add_titles = FALSE
         )
     })
 
@@ -920,7 +867,8 @@ test_that("addSignificanceDist accurately maps and appends significance bars to 
     base_canvas <- ggplot2::ggplot(
         data = mock_plot_data,
         mapping = ggplot2::aes(x = Condition, y = Expression)
-    ) + ggplot2::geom_boxplot()
+    ) +
+        ggplot2::geom_boxplot()
 
     res <- addSignificanceDist(
         data = mock_plot_data,
@@ -947,7 +895,8 @@ test_that("addSignificanceDist handles target groups with more than 2 levels by 
     base_canvas <- ggplot2::ggplot(
         data = mock_plot_data,
         mapping = ggplot2::aes(x = Condition, y = Expression)
-    ) + ggplot2::geom_boxplot()
+    ) +
+        ggplot2::geom_boxplot()
 
     res <- addSignificanceDist(
         data = mock_plot_data,

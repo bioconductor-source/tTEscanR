@@ -1,5 +1,5 @@
 test_that("Check the codon frequency per gene function - getCodonFreq()", {
-    base_args <- list(out_format = "external_gene_name", verbose = FALSE)
+    base_args <- list(out_format = "external_gene_name")
 
     # CASE 1: NULL inputs
     expect_error(do.call(getCodonFreq, c(list(dataset_name = NULL, genes_file = NULL), base_args)), "Specify either")
@@ -13,7 +13,7 @@ test_that("extractCodons produces an accurate count matrix", {
     seq2 <- "TTAAGGCCG" # 3 codons: TTA, AGG, CCG
     input_list <- list(s1 = seq1, s2 = seq2)
 
-    res <- extractCodons(sequences = input_list, verbose = FALSE)
+    res <- extractCodons(sequences = input_list)
 
     expect_true(is.matrix(res))
     expect_equal(ncol(res), 2)
@@ -25,21 +25,21 @@ test_that("extractCodons produces an accurate count matrix", {
     expect_equal(res["ATG", 2], 0)
 
     # RNA and DNA versions of the same sequence should produce identical data frames
-    rna_res <- extractCodons(sequences = "AUGCUGCAU", verbose = FALSE)
-    dna_res <- extractCodons(sequences = "ATGCTGCAT", verbose = FALSE)
+    rna_res <- extractCodons(sequences = "AUGCUGCAU")
+    dna_res <- extractCodons(sequences = "ATGCTGCAT")
     expect_equal(rna_res, dna_res)
 })
 
 test_that("extractCodons handles different input structures correctly", {
     ## DATA FRAME
     df_input <- data.frame(seqs = c("ATGCGTACG", "TTAAGGCCG"), id = c("seq1", "seq2"))
-    res_df <- extractCodons(sequences = df_input, verbose = FALSE)
+    res_df <- extractCodons(sequences = df_input)
     expect_true(is.matrix(res_df))
     expect_equal(sum(res_df), 6) # 6 unique codons total in this example
 
     ## VECTOR
     seq_vector <- c("ATGCTGCAT", "ATGCTGCAT")
-    res_vector <- extractCodons(sequences = seq_vector, verbose = FALSE)
+    res_vector <- extractCodons(sequences = seq_vector)
     expect_equal(ncol(res_vector), 2)
     expect_equal(unname(colSums(res_vector)), c(3, 3))
 
@@ -51,7 +51,6 @@ test_that("extractCodons handles different input structures correctly", {
 })
 
 test_that("getCodonFreq completely executes all internal transformation and filtering lines", {
-
     # CASE 1
     mock_payload <- list( # Example from getTranscripts
         transcript_sequences = c("ATGGCC", "ATGTTT", "ATGAAA"),
@@ -66,7 +65,8 @@ test_that("getCodonFreq completely executes all internal transformation and filt
     )
 
     mock_counts <- matrix( # Example from Extract Codons
-        c(1, 0, 0, 1, 2, 3), nrow = 2, ncol = 3,
+        c(1, 0, 0, 1, 2, 3),
+        nrow = 2, ncol = 3,
         dimnames = list(c("ATG", "GCC"), c("ENST01", "ENST02", "ENST03"))
     )
 
@@ -75,13 +75,15 @@ test_that("getCodonFreq completely executes all internal transformation and filt
     mockery::stub(getCodonFreq, "CheckDataFrame", TRUE)
 
     # CASE 2
-    expect_message({
-        res <- getCodonFreq(
-            dataset_name = "hsapiens_gene_ensembl",
-            retain_unannotated = FALSE,
-            verbose = TRUE
-        )
-    }, "Validating the codon frequency matrix.")
+    expect_message(
+        {
+            res <- getCodonFreq(
+                dataset_name = "hsapiens_gene_ensembl",
+                retain_unannotated = FALSE
+            )
+        },
+        "Validating the codon frequency matrix."
+    )
 
 
     expect_equal(colnames(res$codon_freq_per_gene_matrix), c("GeneA", "GeneB"))
@@ -117,18 +119,19 @@ mock_biomart_canonical <- data.frame(
 )
 
 test_that("extractGenes selects the longest transcript and drops duplicates when filter='length'", {
-
     mockery::stub(extractGenes, "biomaRt::getBM", mock_biomart_length)
 
-    expect_message({
-        res <- extractGenes(
-            ensembl = "dummy_mart",
-            filter = "length",
-            retain_mitochondrial = TRUE,
-            retain_geneversion = FALSE,
-            verbose = TRUE
-        )
-    }, "Computing the length of each transcript")
+    expect_message(
+        {
+            res <- extractGenes(
+                ensembl = "dummy_mart",
+                filter = "length",
+                retain_mitochondrial = TRUE,
+                retain_geneversion = FALSE
+            )
+        },
+        "Computing the length of each transcript"
+    )
 
     expect_equal(nrow(res), 2) # 3 raw records condensed down to 2 unique genes
     expect_true("transcript_length" %in% colnames(res))
@@ -137,15 +140,13 @@ test_that("extractGenes selects the longest transcript and drops duplicates when
 })
 
 test_that("extractGenes filters by canonical transcripts when filter is not 'length'", {
-
     mockery::stub(extractGenes, "biomaRt::getBM", mock_biomart_canonical)
 
     res <- extractGenes(
         ensembl = "dummy_mart",
         filter = "canonical",
         retain_mitochondrial = TRUE,
-        retain_geneversion = FALSE,
-        verbose = FALSE
+        retain_geneversion = FALSE
     )
 
     expect_equal(nrow(res), 2)
@@ -154,7 +155,6 @@ test_that("extractGenes filters by canonical transcripts when filter is not 'len
 })
 
 test_that("extractGenes handles mitochondrial toggles correctly", {
-
     spy_getBM <- mockery::mock(mock_biomart_canonical)
     mockery::stub(extractGenes, "biomaRt::getBM", spy_getBM)
 
@@ -162,8 +162,7 @@ test_that("extractGenes handles mitochondrial toggles correctly", {
         ensembl = "dummy_mart",
         filter = "canonical",
         retain_mitochondrial = FALSE, # Triggers chromosome set filtering
-        retain_geneversion = FALSE,
-        verbose = FALSE
+        retain_geneversion = FALSE
     )
 
     args <- mockery::mock_args(spy_getBM)[[1]]
@@ -184,7 +183,6 @@ mock_seq_with_version <- data.frame(
 )
 
 test_that("extractSequences requests versioned and non-versioned attributes", {
-
     # CASE 1
     spy_getSequence <- mockery::mock(mock_seq_no_version)
     mockery::stub(extractSequences, "biomaRt::getSequence", spy_getSequence)
@@ -231,21 +229,22 @@ mock_seqs_df <- data.frame(
 )
 
 test_that("callingEnsembl builds translator tables and drops unavailable sequence lines", {
-
     mockery::stub(callingEnsembl, "biomaRt::useEnsembl", "dummy_mart")
     mockery::stub(callingEnsembl, "extractGenes", mock_genes_df)
     mockery::stub(callingEnsembl, "extractSequences", mock_seqs_df)
 
-    expect_message({
-        res <- callingEnsembl(
-            dataset_name = "hsapiens_gene_ensembl",
-            transcripts = NULL, # Enforces internal auto-extraction block
-            filter = "length",
-            retain_mitochondrial = TRUE,
-            retain_geneversion = FALSE,
-            verbose = TRUE
-        )
-    }, "- Removed 1 transcripts with unavailable sequence.")
+    expect_message(
+        {
+            res <- callingEnsembl(
+                dataset_name = "hsapiens_gene_ensembl",
+                transcripts = NULL, # Enforces internal auto-extraction block
+                filter = "length",
+                retain_mitochondrial = TRUE,
+                retain_geneversion = FALSE
+            )
+        },
+        "- Removed 1 transcripts with unavailable sequence."
+    )
 
     expect_type(res, "list")
     expect_named(res, c("translator_table", "transcript_sequences"))
@@ -256,7 +255,6 @@ test_that("callingEnsembl builds translator tables and drops unavailable sequenc
 })
 
 test_that("callingEnsembl throws an error if all sequences are missing or unavailable", {
-
     all_unavailable_df <- data.frame(
         coding = c("Sequence unavailable", "Sequence unavailable"),
         ensembl_transcript_id = c("ENST01", "ENST02"),
@@ -273,8 +271,7 @@ test_that("callingEnsembl throws an error if all sequences are missing or unavai
             transcripts = NULL,
             filter = "length",
             retain_mitochondrial = TRUE,
-            retain_geneversion = FALSE,
-            verbose = FALSE
+            retain_geneversion = FALSE
         ),
         "No transcripts"
     )
@@ -297,7 +294,6 @@ corrupted_seq <- c(
 )
 
 test_that("checkFASTAFormat passes clean files and catches syntax failures", {
-
     ## CASE 1
     tmp_valid <- withr::local_tempfile()
     writeLines(valid_fasta, tmp_valid)
@@ -330,18 +326,19 @@ mock_extracted_df <- data.frame(
 )
 
 test_that("fromFASTAtoTable filters out mitochondrial records and outputs list components", {
-
     mockery::stub(fromFASTAtoTable, "extractFromFASTA", mock_extracted_df)
     mockery::stub(fromFASTAtoTable, "defineTranslatorTable", "dummy_translator")
 
-    expect_message({
-        res <- fromFASTAtoTable(
-            data = mock_fasta_data,
-            transcripts = NULL,
-            retain_mitochondrial = FALSE, # Triggers MT filtering logic block
-            verbose = TRUE
-        )
-    }, "Mitochondrial genes will be removed.")
+    expect_message(
+        {
+            res <- fromFASTAtoTable(
+                data = mock_fasta_data,
+                transcripts = NULL,
+                retain_mitochondrial = FALSE # Triggers MT filtering logic block
+            )
+        },
+        "Mitochondrial genes will be removed."
+    )
 
     expect_type(res, "list")
     expect_named(res, c("transcript_sequences", "translator_table"))
@@ -350,8 +347,7 @@ test_that("fromFASTAtoTable filters out mitochondrial records and outputs list c
     res_sub <- fromFASTAtoTable(
         data = mock_fasta_data,
         transcripts = "ENST01",
-        retain_mitochondrial = TRUE,
-        verbose = FALSE
+        retain_mitochondrial = TRUE
     )
     expect_equal(nrow(res_sub$transcript_sequences), 1)
 
@@ -360,8 +356,7 @@ test_that("fromFASTAtoTable filters out mitochondrial records and outputs list c
         fromFASTAtoTable(
             data = mock_fasta_data,
             transcripts = "NON_EXISTENT_ID",
-            retain_mitochondrial = TRUE,
-            verbose = FALSE
+            retain_mitochondrial = TRUE
         ),
         "None of the ids in 'transcripts' have been found"
     )

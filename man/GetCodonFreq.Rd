@@ -7,12 +7,11 @@
 getCodonFreq(
   dataset_name = NULL,
   genes_file = NULL,
-  verbose = TRUE,
   transcripts = NULL,
   retain_mitochondrial = FALSE,
-  filter = c("canonical", "length"),
   retain_unannotated = FALSE,
   retain_geneversion = TRUE,
+  filter = c("canonical", "length"),
   out_format = c("external_gene_name", "ensembl_transcript_id", "ensembl_gene_id")
 )
 }
@@ -22,18 +21,11 @@ dataset name (e.g. \code{"hsapiens_gene_ensembl"}).}
 
 \item{genes_file}{Optional; a path to a FASTA file.}
 
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
-
 \item{transcripts}{Optional; a character vector of transcripts or gene IDs
 to subset the analysis.}
 
 \item{retain_mitochondrial}{Logical; if \code{FALSE} filters out the
 mitochondrial genes. Defaults to \code{FALSE}.}
-
-\item{filter}{Either \code{"canonical"} or \code{"length"}
-(longest transcript) to specify which transcript to choose if several
-are available for the same gene.}
 
 \item{retain_unannotated}{Logical; if \code{FALSE} filters out the gene
 names that do not have an \code{"external_gene_name"} identifier.
@@ -41,6 +33,10 @@ Defaults to \code{FALSE}.}
 
 \item{retain_geneversion}{Logical; if \code{FALSE} retains the gene versions
 from the \code{"ensembl_gene_id"} identifier. Defaults to \code{TRUE}.}
+
+\item{filter}{Either \code{"canonical"} or \code{"length"}
+(longest transcript) to specify which transcript to choose if several
+are available for the same gene.}
 
 \item{out_format}{Either \code{"external_gene_name"},
 \code{"ensembl_gene_id"} or \code{"ensembl_transcript_id"} to specify
@@ -60,10 +56,14 @@ are given.
 }
 \examples{
 \donttest{
-codon_freq_results_canonical_hg38 <- getCodonFreq(
-    dataset_name = "hsapiens_gene_ensembl", filter = "canonical",
-    retain_geneversion = TRUE, retain_mitochondrial = FALSE,
-    out_format = "external_gene_name"
-)
+tryCatch({
+    codon_freq_results_canonical_hg38 <- getCodonFreq(
+        dataset_name = "hsapiens_gene_ensembl", filter = "canonical",
+        retain_geneversion = TRUE, retain_mitochondrial = FALSE,
+        out_format = "external_gene_name"
+    )
+}, error = function(i) {
+    message("Unable to connect to Ensembl: ", i$message)
+})
 }
 }

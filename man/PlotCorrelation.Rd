@@ -16,8 +16,7 @@ plotCorrelation(
   filename = NULL,
   show_legend = "none",
   targeted_arg = NULL,
-  add_titles = TRUE,
-  verbose = TRUE
+  add_titles = TRUE
 )
 }
 \arguments{
@@ -53,9 +52,6 @@ highlight or label.}
 
 \item{add_titles}{Logical; if \code{TRUE}, includes titles in the plot.
 Defaults to \code{TRUE}.}
-
-\item{verbose}{Logical; if \code{TRUE}, displays information messages.
-Defaults to \code{TRUE}.}
 }
 \value{
 A \code{ggplot} object representing the correlation. If
@@ -69,9 +65,9 @@ format and contain a minimum information regarding the features, the
 conditions they belong to and their usage counts. A common usage of this
 kind of plot is to represent the codon frequencies correlations of the
 exonic background and the mean codon usage across conditions. Based on the
-selected \code{plot} parameter the user can select the most convenient layout
-to display the data. It is crucial to ensure consistency between the name of
-the columns in \code{data} and the parameters \code{x_axis_col},
+selected \code{plot} parameter the user can select the most convenient
+layout to display the data. It is crucial to ensure consistency between the
+name of the columns in \code{data} and the parameters \code{x_axis_col},
 \code{y_axis_col} and \code{condition_col}.
 }
 \examples{
