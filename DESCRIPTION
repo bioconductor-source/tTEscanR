@@ -1,7 +1,7 @@
 Package: tTEscanR
 Title: A user-friendly integrative R package for quantifying and visualizing 
     translation efficiency from sequencing data in diverse biological systems
-Version: 1.0.0
+Version: 1.1.0
 Authors@R: 
     c(
     person("Ana", "Varas-Sánchez", 
